@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vaLora — Finanzas Personales y Patrimonio</title>
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0071E3">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="vaLora">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230071E3'/%3E%3Cpath d='M44 126c18-10 34-27 45-50 7-16 22-27 39-29 3 0 5 4 2 6-8 6-14 15-15 25 9-2 18-6 25-11 2-2 5 1 4 3-6 20-22 36-44 42-11 24-36 39-63 39-6 0-12-1-18-2-3-1-3-4-1-6 10-5 19-11 26-17z' fill='white'/%3E%3C/svg%3E">
+    <!-- Favicon SVG Paloma Minimalista -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071E3'/%3E%3Cpath d='M9 21c2.5-1.5 5-4 6.5-7.5 1-2.3 3.2-4 5.8-4.2.5 0 .7.6.3.9-1.2.9-2 2.2-2.2 3.7 1.3-.3 2.5-.9 3.6-1.7.3-.2.7.1.6.5-.8 2.9-3.2 5.3-6.4 6.1-1.6 3.5-5.2 5.7-9.2 5.7-.9 0-1.8-.1-2.6-.3-.4-.1-.5-.6-.1-.8 1.4-.8 2.7-1.6 3.7-2.4z' fill='white'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            blue: '#0071E3',
+                            blueHover: '#0077ED',
+                            bg: '#F5F5F7',
+                            darkBg: '#000000',
+                            darkCard: '#1C1C1E',
+                            darkElevated: '#2C2C2E',
+                            text: '#1D1D1F',
+                            muted: '#6E6E73',
+                            darkMuted: '#98989D'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Estilo minimalista para sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 9999px;
+            background: #D2D2D7;
+            outline: none;
+        }
+        .dark input[type="range"] {
+            background: #3A3A3C;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0071E3;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            border: 2px solid #ffffff;
+        }
+        .dark input[type="range"]::-webkit-slider-thumb {
+            border: 2px solid #1C1C1E;
+        }
+    </style>
+</head>
+<body class="bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-white min-h-screen flex flex-col">
+
+    <!-- CABECERA ESTILO APPLE -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Logo Paloma + Nombre -->
+            <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="cambiarPestana('resumen')">
+                <div class="w-9 h-9 rounded-xl bg-[#0071E3] flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M5.5 16.8c2.2-1.2 4.3-3.4 5.6-6.3.9-2 2.7-3.4 4.9-3.6.4 0 .6.5.2.8-1 .8-1.7 1.9-1.9 3.1 1.1-.2 2.2-.8 3.1-1.4.3-.2.6.1.5.4-.7 2.5-2.7 4.5-5.5 5.2-1.4 3-4.5 4.9-7.9 4.9-.8 0-1.5-.1-2.2-.3-.3-.1-.4-.5-.1-.7 1.2-.6 2.3-1.3 3.3-2.1z"/>
+                    </svg>
+                </div>
+                <div class="leading-none">
+                    <span class="text-lg font-semibold tracking-tight">va<span class="text-[#0071E3]">Lora</span></span>
+                </div>
+            </div>
+
+            <!-- Segmented Control (Escritorio) -->
+            <nav class="hidden md:flex items-center p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08]" aria-label="Navegación principal">
+                <button data-tab="resumen" onclick="cambiarPestana('resumen')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Resumen</button>
+                <button data-tab="gastosFijos" onclick="cambiarPestana('gastosFijos')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Gastos fijos</button>
+                <button data-tab="inversiones" onclick="cambiarPestana('inversiones')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Inversiones</button>
+                <button data-tab="movimientos" onclick="cambiarPestana('movimientos')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Movimientos</button>
+                <button data-tab="calculadoras" onclick="cambiarPestana('calculadoras')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Calculadoras</button>
+            </nav>
+
+            <!-- Acciones Rápidas -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="abrirModalImportar()" title="Importar Excel (CSV)" class="p-2 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.12] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                </button>
+                <button onclick="exportarCSV()" title="Exportar Excel (CSV)" class="p-2 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.12] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                </button>
+                <button onclick="alternarTema()" title="Cambiar modo claro/oscuro" class="p-2 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.12] transition">
+                    <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+                <button onclick="abrirModalMovimiento()" class="px-3.5 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span class="hidden sm:inline">Nuevo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Segmented Control (Móvil) -->
+        <div class="md:hidden px-4 pb-2.5">
+            <nav class="grid grid-cols-5 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-center">
+                <button data-tab="resumen" onclick="cambiarPestana('resumen')" class="py-1.5 rounded-full text-[11px] font-medium transition">Resumen</button>
+                <button data-tab="gastosFijos" onclick="cambiarPestana('gastosFijos')" class="py-1.5 rounded-full text-[11px] font-medium transition">Fijos</button>
+                <button data-tab="inversiones" onclick="cambiarPestana('inversiones')" class="py-1.5 rounded-full text-[11px] font-medium transition">Invers.</button>
+                <button data-tab="movimientos" onclick="cambiarPestana('movimientos')" class="py-1.5 rounded-full text-[11px] font-medium transition">Movs.</button>
+                <button data-tab="calculadoras" onclick="cambiarPestana('calculadoras')" class="py-1.5 rounded-full text-[11px] font-medium transition">Calc.</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- SECCIÓN: PATRIMONIO Y CUENTAS (RESUMEN) -->
+        <section id="seccionPatrimonio" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">Patrimonio Total</p>
+                    <div class="flex flex-wrap items-baseline gap-3 mt-0.5">
+                        <h1 id="patrimonioTotal" class="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">0,00 €</h1>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">Activos: <span id="totalActivos">0,00 €</span></span>
+                            <span class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium tabular-nums">Deudas: <span id="totalDeudas">0,00 €</span></span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="abrirModalCuenta()" class="px-4 py-2 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] hover:bg-black/[0.03] dark:hover:bg-white/[0.08] text-xs font-medium transition self-start sm:self-auto shadow-sm">+ Añadir cuenta</button>
+            </div>
+
+            <!-- Tira de Cuentas -->
+            <div id="gridCuentasResumen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </section>
+
+        <!-- SECCIÓN: KPIs MENSUALES (RESUMEN) -->
+        <section id="seccionKPIs" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold tracking-tight">Flujo del Periodo</h2>
+                <div class="flex items-center gap-2">
+                    <select id="filtroMes" onchange="renderizarTodo()" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Balance del Periodo</p>
+                    <div id="kpiBalance" class="text-2xl font-semibold tabular-nums mt-1">0,00 €</div>
+                    <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Ingresos menos gastos</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Ingresos</p>
+                    <div id="kpiIngresos" class="text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">0,00 €</div>
+                    <p id="kpiIngresosCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 registros</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Gastos</p>
+                    <div id="kpiGastos" class="text-2xl font-semibold tabular-nums text-rose-600 dark:text-rose-400 mt-1">0,00 €</div>
+                    <p id="kpiGastosCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 registros</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Tasa de Ahorro</p>
+                        <span id="kpiTasaAhorro" class="text-xs font-semibold tabular-nums text-[#0071E3]">0%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1] mt-3 overflow-hidden">
+                        <div id="kpiBarraAhorro" class="h-full bg-[#0071E3] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-2">Porcentaje de ingresos ahorrado</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: GRÁFICOS (RESUMEN) -->
+        <section id="seccionGraficos" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-black/[0.05] dark:border-white/[0.08]">
+                <h3 class="text-sm font-semibold">Ingresos vs. Gastos</h3>
+                <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Comparativa mensual</p>
+                <div class="relative h-64 w-full">
+                    <canvas id="graficoMensual"></canvas>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
+                <h3 class="text-sm font-semibold">Gastos por Categoría</h3>
+                <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Distribución del periodo</p>
+                <div class="relative h-48 w-full flex items-center justify-center">
+                    <canvas id="graficoCategorias"></canvas>
+                    <p id="mensajeSinGastos" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin gastos en este periodo</p>
+                </div>
+                <div id="leyendaCategorias" class="mt-4 space-y-1.5 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: GASTOS FIJOS -->
+        <section id="seccionGastosFijos" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-semibold tracking-tight">Gastos Fijos</h2>
+                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Controla recibos periódicos como seguro del coche, IBI, comunidad o suscripciones.</p>
+                </div>
+                <button onclick="abrirModalGastoFijo()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Añadir gasto fijo</button>
+            </div>
+
+            <!-- KPIs de Gastos Fijos -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Gasto Medio Mensual</p>
+                    <div id="gfMedioMensual" class="text-2xl sm:text-3xl font-semibold tabular-nums text-[#0071E3] mt-1">0,00 €</div>
+                    <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Prorrateo equivalente al mes</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Coste Total Anual</p>
+                    <div id="gfTotalAnual" class="text-2xl sm:text-3xl font-semibold tabular-nums mt-1">0,00 €</div>
+                    <p id="gfCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 gastos registrados</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Próximo Cobro</p>
+                    <div id="gfProximoNombre" class="text-lg font-semibold truncate mt-1">—</div>
+                    <p id="gfProximoFecha" class="text-xs text-[#6E6E73] dark:text-[#98989D] mt-1 tabular-nums">Sin cobros pendientes</p>
+                </div>
+            </div>
+
+            <!-- Tabla de Gastos Fijos -->
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
+                <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between">
+                    <h3 class="text-sm font-semibold">Listado de Gastos Fijos</h3>
+                    <span class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">Ordenados por fecha de cobro</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
+                            <tr>
+                                <th class="px-5 py-3">Concepto</th>
+                                <th class="px-5 py-3">Frecuencia</th>
+                                <th class="px-5 py-3">Próximo cobro</th>
+                                <th class="px-5 py-3 text-right">Importe</th>
+                                <th class="px-5 py-3 text-right">Equiv. / mes</th>
+                                <th class="px-5 py-3 text-right"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaGastosFijos" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
+                    </table>
+                </div>
+                <div id="gfTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+                    No tienes gastos fijos registrados todavía.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: INVERSIONES (REGISTRO DE COMPRA Y VENTA) -->
+        <section id="seccionInversiones" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-semibold tracking-tight">Inversiones</h2>
+                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Registra tus operaciones de compra y venta de acciones, ETFs, fondos o cripto.</p>
+                </div>
+                <button onclick="abrirModalInversion()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Registrar operación</button>
+            </div>
+
+            <!-- KPIs de Cartera -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Capital Invertido (Neto)</p>
+                    <div id="invCapitalNeto" class="text-2xl sm:text-3xl font-semibold tabular-nums mt-1">0,00 €</div>
+                    <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Compras menos ventas</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Total Compras</p>
+                    <div id="invTotalCompras" class="text-2xl sm:text-3xl font-semibold tabular-nums text-[#0071E3] mt-1">0,00 €</div>
+                    <p id="invComprasCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 operaciones</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Total Ventas</p>
+                    <div id="invTotalVentas" class="text-2xl sm:text-3xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">0,00 €</div>
+                    <p id="invVentasCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 operaciones</p>
+                </div>
+            </div>
+
+            <!-- Tabla de Operaciones + Gráfico -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
+                    <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between">
+                        <h3 class="text-sm font-semibold">Historial de Operaciones</h3>
+                        <select id="filtroTipoInv" onchange="renderizarInversiones()" class="px-3 py-1 rounded-full text-xs bg-[#F5F5F7] dark:bg-[#2C2C2E] border-0">
+                            <option value="todas">Todas</option>
+                            <option value="compra">Compras</option>
+                            <option value="venta">Ventas</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
+                                <tr>
+                                    <th class="px-4 py-3">Fecha</th>
+                                    <th class="px-4 py-3">Activo</th>
+                                    <th class="px-4 py-3">Tipo</th>
+                                    <th class="px-4 py-3 text-right">Cantidad</th>
+                                    <th class="px-4 py-3 text-right">Precio</th>
+                                    <th class="px-4 py-3 text-right">Total</th>
+                                    <th class="px-4 py-3 text-right"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaInversiones" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
+                        </table>
+                    </div>
+                    <div id="invTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+                        No hay operaciones registradas todavía.
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
+                    <h3 class="text-sm font-semibold">Distribución por Activo</h3>
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Capital neto en cada posición</p>
+                    <div class="relative h-56 w-full flex items-center justify-center">
+                        <canvas id="graficoInversiones"></canvas>
+                        <p id="mensajeSinInversiones" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin posiciones activas</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: MOVIMIENTOS -->
+        <section id="seccionMovimientos" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-semibold tracking-tight">Movimientos</h2>
+                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Historial completo de ingresos y gastos.</p>
+                </div>
+                <button onclick="abrirModalMovimiento()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Nuevo movimiento</button>
+            </div>
+
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
+                <div class="p-4 border-b border-black/[0.05] dark:border-white/[0.08] flex flex-wrap items-center gap-2">
+                    <input type="text" id="buscarMov" oninput="renderizarMovimientos()" placeholder="Buscar concepto..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-full text-xs bg-[#F5F5F7] dark:bg-[#2C2C2E] border-0 focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    <select id="filtroTipoMov" onchange="renderizarMovimientos()" class="px-3 py-2 rounded-full text-xs bg-[#F5F5F7] dark:bg-[#2C2C2E] border-0">
+                        <option value="todos">Todos los tipos</option>
+                        <option value="ingreso">Ingresos</option>
+                        <option value="gasto">Gastos</option>
+                    </select>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
+                            <tr>
+                                <th class="px-5 py-3">Fecha</th>
+                                <th class="px-5 py-3">Concepto</th>
+                                <th class="px-5 py-3">Categoría</th>
+                                <th class="px-5 py-3 text-right">Importe</th>
+                                <th class="px-5 py-3 text-right"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaMovimientos" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
+                    </table>
+                </div>
+                <div id="movTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+                    No hay movimientos registrados.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: CALCULADORAS -->
+        <section id="seccionCalculadoras" class="hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-semibold tracking-tight">Calculadoras</h2>
+                <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Simula el crecimiento de tus fondos y alcanza tus objetivos financieros.</p>
+            </div>
+
+            <!-- NUEVA CALCULADORA FINANCIERA (ESTILO OBJETIVOS) -->
+            <div class="max-w-xl mx-auto bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 sm:p-8 border border-black/[0.05] dark:border-white/[0.08] shadow-sm space-y-6">
+                <!-- Cabecera -->
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="4" y="2" width="16" height="20" rx="3"/>
+                                <line x1="8" y1="6" x2="16" y2="6"/>
+                                <line x1="8" y1="11" x2="10" y2="11"/>
+                                <line x1="14" y1="11" x2="16" y2="11"/>
+                                <line x1="8" y1="15" x2="10" y2="15"/>
+                                <line x1="14" y1="15" x2="16" y2="15"/>
+                                <line x1="8" y1="19" x2="10" y2="19"/>
+                                <line x1="14" y1="19" x2="16" y2="19"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold tracking-tight leading-tight">Calculadora Financiera</h3>
+                            <p class="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] mt-1">Simula escenarios; rellena los campos con tus cifras reales</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cargarEjemploCF()" class="px-3 py-1 rounded-full text-[11px] font-medium border border-black/[0.1] dark:border-white/[0.15] text-[#6E6E73] dark:text-[#98989D] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition shrink-0">Ejemplo</button>
+                </div>
+
+                <!-- Modos en pastilla -->
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-cf-modo="cuando" onclick="cambiarModoCF('cuando')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#0071E3] text-white transition">¿Cuándo llego?</button>
+                    <button type="button" data-cf-modo="cuanto" onclick="cambiarModoCF('cuanto')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white transition">¿Cuánto tendré?</button>
+                    <button type="button" data-cf-modo="ahorrar" onclick="cambiarModoCF('ahorrar')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white transition">¿Cuánto ahorrar?</button>
+                </div>
+
+                <!-- Campos dinámicos (2 columnas) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">Patrimonio actual (€)</label>
+                        <input type="number" id="cfPatrimonio" step="any" placeholder="Ej. 25000" oninput="calcularCF()" class="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0071E3] text-sm font-medium tabular-nums focus:outline-none">
+                    </div>
+
+                    <div id="cfCampoObjetivo">
+                        <label class="block text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">Objetivo (€)</label>
+                        <input type="number" id="cfObjetivo" step="any" placeholder="Ej. 300000" oninput="calcularCF()" class="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0071E3] text-sm font-medium tabular-nums focus:outline-none">
+                    </div>
+
+                    <div id="cfCampoAhorro">
+                        <label class="block text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">Ahorro mensual (€)</label>
+                        <input type="number" id="cfAhorro" step="any" placeholder="Ej. 500" oninput="calcularCF()" class="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0071E3] text-sm font-medium tabular-nums focus:outline-none">
+                    </div>
+
+                    <div id="cfCampoAnios" class="hidden">
+                        <label class="block text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">Horizonte (años)</label>
+                        <input type="number" id="cfAnios" step="1" min="1" max="80" placeholder="Ej. 15" oninput="calcularCF()" class="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0071E3] text-sm font-medium tabular-nums focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">Rentabilidad esperada (%)</label>
+                        <input type="number" id="cfRentabilidad" step="0.1" value="7" placeholder="Ej. 7" oninput="calcularCF()" class="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-transparent focus:border-[#0071E3] text-sm font-medium tabular-nums focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Caja de resultado -->
+                <div id="cfResultado" class="rounded-2xl border border-black/[0.08] dark:border-white/[0.12] bg-[#F5F5F7]/60 dark:bg-[#2C2C2E]/50 p-5 text-center text-sm text-[#6E6E73] dark:text-[#98989D]">
+                    Indica un objetivo (€) y un ahorro mensual para ver cuánto tardarías en alcanzarlo.
+                </div>
+            </div>
+
+            <!-- Calculadora de Interés Compuesto -->
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 sm:p-8 border border-black/[0.05] dark:border-white/[0.08] space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-semibold">Interés Compuesto para Fondos</h3>
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Calcula el capital final con aportaciones periódicas.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Capital inicial (€)</label>
+                        <input type="number" id="icInicial" value="5000" min="0" step="100" oninput="calcularInteresCompuesto()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Aportación mensual (€)</label>
+                        <input type="number" id="icAportacion" value="300" min="0" step="50" oninput="calcularInteresCompuesto()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Rentabilidad anual (%)</label>
+                        <input type="number" id="icTasa" value="7" min="0" max="30" step="0.5" oninput="calcularInteresCompuesto()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Horizonte (años)</label>
+                        <input type="number" id="icAnios" value="20" min="1" max="50" oninput="calcularInteresCompuesto()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Capital Final</p>
+                        <div id="icFinal" class="text-xl font-semibold text-[#0071E3] tabular-nums mt-1">0,00 €</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Total Aportado</p>
+                        <div id="icAportado" class="text-xl font-semibold tabular-nums mt-1">0,00 €</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Intereses Generados</p>
+                        <div id="icIntereses" class="text-xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">0,00 €</div>
+                    </div>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="graficoInteresCompuesto"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-6 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+        vaLora &bull; Tus datos se guardan de forma privada en tu dispositivo (localStorage)
+    </footer>
+
+    <!-- MODAL: NUEVO / EDITAR MOVIMIENTO -->
+    <div id="modalMovimiento" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-2xl border border-black/[0.06] dark:border-white/[0.1] space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="tituloModalMov" class="text-base font-semibold">Nuevo movimiento</h3>
+                <button onclick="cerrarModalMovimiento()" class="text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="guardarMovimiento(event)" class="space-y-3.5">
+                <input type="hidden" id="movId">
+                <div class="grid grid-cols-2 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
+                    <button type="button" id="btnTipoGasto" onclick="setTipoMov('gasto')" class="py-1.5 rounded-full text-xs font-medium transition">Gasto</button>
+                    <button type="button" id="btnTipoIngreso" onclick="setTipoMov('ingreso')" class="py-1.5 rounded-full text-xs font-medium transition">Ingreso</button>
+                </div>
+                <input type="hidden" id="movTipo" value="gasto">
+                <div>
+                    <label class="block text-xs text-[#6E6E73] mb-1">Importe (€)</label>
+                    <input type="number" id="movMonto" step="0.01" min="0.01" required class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-base font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6E6E73] mb-1">Concepto</label>
+                    <input type="text" id="movConcepto" required placeholder="Ej. Supermercado, Nómina..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Categoría</label>
+                        <select id="movCategoria" class="w-full px-3 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Fecha</label>
+                        <input type="date" id="movFecha" required class="w-full px-3 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalMovimiento()" class="px-4 py-2 rounded-full text-xs font-medium text-[#6E6E73]">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#0071E3] text-white text-xs font-medium">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AÑADIR / EDITAR CUENTA -->
+    <div id="modalCuenta" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-2xl border border-black/[0.06] dark:border-white/[0.1] space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="tituloModalCuenta" class="text-base font-semibold">Añadir cuenta</h3>
+                <button onclick="cerrarModalCuenta()" class="text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="guardarCuenta(event)" class="space-y-3.5">
+                <input type="hidden" id="cuentaId">
+                <div>
+                    <label class="block text-xs text-[#6E6E73] mb-1">Nombre de la cuenta</label>
+                    <input type="text" id="cuentaNombre" required placeholder="Ej. Cuenta Nómina, Fondo Indexado..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Entidad / Banco</label>
+                        <input type="text" id="cuentaEntidad" placeholder="Ej. BBVA, MyInvestor..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Tipo</label>
+                        <select id="cuentaTipo" class="w-full px-3 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm">
+                            <option value="Corriente">Corriente</option>
+                            <option value="Ahorro">Ahorro</option>
+                            <option value="Inversión">Inversión</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Deuda">Deuda / Préstamo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Saldo actual (€)</label>
+                        <input type="number" id="cuentaSaldo" step="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Color</label>
+                        <input type="color" id="cuentaColor" value="#0071E3" class="w-full h-10 p-1 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] cursor-pointer">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalCuenta()" class="px-4 py-2 rounded-full text-xs font-medium text-[#6E6E73]">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#0071E3] text-white text-xs font-medium">Guardar cuenta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AÑADIR / EDITAR GASTO FIJO -->
+    <div id="modalGastoFijo" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-2xl border border-black/[0.06] dark:border-white/[0.1] space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="tituloModalGF" class="text-base font-semibold">Añadir gasto fijo</h3>
+                <button onclick="cerrarModalGastoFijo()" class="text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="guardarGastoFijo(event)" class="space-y-3.5">
+                <input type="hidden" id="gfId">
+                <div>
+                    <label class="block text-xs text-[#6E6E73] mb-1">Concepto</label>
+                    <input type="text" id="gfConcepto" required placeholder="Ej. Seguro del coche, IBI, Gimnasio..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Importe (€)</label>
+                        <input type="number" id="gfImporte" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Frecuencia</label>
+                        <select id="gfFrecuencia" class="w-full px-3 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm">
+                            <option value="mensual">Mensual</option>
+                            <option value="trimestral">Trimestral</option>
+                            <option value="semestral">Semestral</option>
+                            <option value="anual">Anual</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Fecha de cobro</label>
+                        <input type="date" id="gfFecha" required class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Categoría</label>
+                        <select id="gfCategoria" class="w-full px-3 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm"></select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalGastoFijo()" class="px-4 py-2 rounded-full text-xs font-medium text-[#6E6E73]">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#0071E3] text-white text-xs font-medium">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR / EDITAR OPERACIÓN DE INVERSIÓN -->
+    <div id="modalInversion" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-2xl border border-black/[0.06] dark:border-white/[0.1] space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="tituloModalInv" class="text-base font-semibold">Registrar operación</h3>
+                <button onclick="cerrarModalInversion()" class="text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="guardarInversion(event)" class="space-y-3.5">
+                <div class="grid grid-cols-2 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
+                    <button type="button" id="btnInvCompra" onclick="setTipoInv('compra')" class="py-1.5 rounded-full text-xs font-medium transition">Compra</button>
+                    <button type="button" id="btnInvVenta" onclick="setTipoInv('venta')" class="py-1.5 rounded-full text-xs font-medium transition">Venta</button>
+                </div>
+                <input type="hidden" id="invTipo" value="compra">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Ticker / Activo</label>
+                        <input type="text" id="invActivo" required placeholder="Ej. VWCE, AAPL, MSCI" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Fecha</label>
+                        <input type="date" id="invFecha" required class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Cantidad (títulos)</label>
+                        <input type="number" id="invCantidad" step="0.0001" min="0.0001" required placeholder="10" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] mb-1">Precio unitario (€)</label>
+                        <input type="number" id="invPrecio" step="0.01" min="0.01" required placeholder="100.00" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6E6E73] mb-1">Comisión (€ opcional)</label>
+                    <input type="number" id="invComision" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalInversion()" class="px-4 py-2 rounded-full text-xs font-medium text-[#6E6E73]">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#0071E3] text-white text-xs font-medium">Guardar operación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: IMPORTAR CSV -->
+    <div id="modalImportar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-2xl border border-black/[0.06] dark:border-white/[0.1] space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold">Importar desde Excel (CSV)</h3>
+                <button onclick="cerrarModalImportar()" class="text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Formato esperado: <code>Fecha;Tipo;Concepto;Categoría;Importe</code></p>
+            <input type="file" accept=".csv,text/csv" onchange="importarCSV(event)" class="w-full text-xs">
+            <div class="flex items-center justify-between pt-2 border-t border-black/[0.05] dark:border-white/[0.08]">
+                <button onclick="descargarPlantillaCSV()" class="text-xs font-medium text-[#0071E3] hover:underline">Descargar plantilla CSV</button>
+                <button onclick="cerrarModalImportar()" class="px-4 py-1.5 rounded-full text-xs font-medium text-[#6E6E73]">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-full bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] text-xs font-medium shadow-lg"></div>
+
+    <script>
+        // =====================================================================
+        // TEMA CLARO / OSCURO
+        // =====================================================================
+        const THEME_KEY = 'valora_theme_v1';
+
+        function aplicarTemaInicial() {
+            const guardado = localStorage.getItem(THEME_KEY);
+            const prefiereOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const esOscuro = guardado ? guardado === 'dark' : prefiereOscuro;
+            document.documentElement.classList.toggle('dark', esOscuro);
+            document.documentElement.classList.toggle('light', !esOscuro);
+        }
+
+        function alternarTema() {
+            const esOscuro = document.documentElement.classList.toggle('dark');
+            document.documentElement.classList.toggle('light', !esOscuro);
+            localStorage.setItem(THEME_KEY, esOscuro ? 'dark' : 'light');
+        }
+
+        // =====================================================================
+        // NAVEGACIÓN POR PESTAÑAS
+        // =====================================================================
+        function cambiarPestana(pestana) {
+            const esResumen = pestana === 'resumen';
+            document.getElementById('seccionPatrimonio')?.classList.toggle('hidden', !esResumen);
+            document.getElementById('seccionKPIs')?.classList.toggle('hidden', !esResumen);
+            document.getElementById('seccionGraficos')?.classList.toggle('hidden', !esResumen);
+            document.getElementById('seccionGastosFijos')?.classList.toggle('hidden', pestana !== 'gastosFijos');
+            document.getElementById('seccionInversiones')?.classList.toggle('hidden', pestana !== 'inversiones');
+            document.getElementById('seccionMovimientos')?.classList.toggle('hidden', pestana !== 'movimientos');
+            document.getElementById('seccionCalculadoras')?.classList.toggle('hidden', pestana !== 'calculadoras');
+
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                const activo = btn.getAttribute('data-tab') === pestana;
+                btn.classList.toggle('bg-white', activo);
+                btn.classList.toggle('dark:bg-[#2C2C2E]', activo);
+                btn.classList.toggle('text-[#1D1D1F]', activo);
+                btn.classList.toggle('dark:text-white', activo);
+                btn.classList.toggle('shadow-sm', activo);
+                btn.classList.toggle('text-[#6E6E73]', !activo);
+                btn.classList.toggle('dark:text-[#98989D]', !activo);
+            });
+
+            if (pestana === 'gastosFijos' && typeof renderizarGastosFijos === 'function') {
+                renderizarGastosFijos();
+            } else if (pestana === 'inversiones' && typeof renderizarInversiones === 'function') {
+                renderizarInversiones();
+            } else if (pestana === 'calculadoras' && typeof calcularInteresCompuesto === 'function') {
+                calcularInteresCompuesto();
+            }
+        }
+
+        // =====================================================================
+        // CONSTANTES Y CATEGORÍAS
+        // =====================================================================
+        const CATEGORIAS = [
+            'Alimentación',
+            'Vivienda',
+            'Transporte',
+            'Ocio',
+            'Salud',
+            'Suscripciones',
+            'Seguros',
+            'Impuestos',
+            'Salario',
+            'Inversiones',
+            'Otros'
+        ];
+
+        // =====================================================================
+        // ESTADO Y PERSISTENCIA (localStorage)
+        // =====================================================================
+        let cuentas = [];
+        let movimientos = [];
+        let gastosFijos = [];
+        let inversiones = [];
+        let chartMensual = null;
+        let chartCategorias = null;
+        let chartInversiones = null;
+        let chartIC = null;
+        let modoCF = 'cuando';
+
+        const fmtEUR = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+
+        function mostrarToast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function cargarDatos() {
+            cuentas = JSON.parse(localStorage.getItem('valora_accounts_v1') || 'null') || [
+                { id: 1, nombre: 'Cuenta Nómina', entidad: 'BBVA', tipo: 'Corriente', saldo: 4850, color: '#0071E3' },
+                { id: 2, nombre: 'Fondo de Emergencia', entidad: 'MyInvestor', tipo: 'Ahorro', saldo: 12000, color: '#10b981' },
+                { id: 3, nombre: 'Cartera Indexada', entidad: 'Vanguard', tipo: 'Inversión', saldo: 28500, color: '#6366f1' }
+            ];
+            movimientos = JSON.parse(localStorage.getItem('valora_transactions_v1') || 'null') || [
+                { id: 1, tipo: 'ingreso', concepto: 'Nómina', categoria: 'Salario', monto: 2450, fecha: new Date().toISOString().slice(0, 10) },
+                { id: 2, tipo: 'gasto', concepto: 'Supermercado', categoria: 'Alimentación', monto: 185.40, fecha: new Date().toISOString().slice(0, 10) },
+                { id: 3, tipo: 'gasto', concepto: 'Alquiler', categoria: 'Vivienda', monto: 780, fecha: new Date().toISOString().slice(0, 10) }
+            ];
+            gastosFijos = JSON.parse(localStorage.getItem('valora_fixed_expenses_v1') || 'null') || [
+                { id: 1, concepto: 'Seguro del coche', importe: 420, frecuencia: 'anual', fecha: '2027-03-15', categoria: 'Seguros' },
+                { id: 2, concepto: 'IBI', importe: 360, frecuencia: 'anual', fecha: '2027-06-01', categoria: 'Impuestos' },
+                { id: 3, concepto: 'Internet y móvil', importe: 45, frecuencia: 'mensual', fecha: '2027-01-05', categoria: 'Suscripciones' }
+            ];
+            inversiones = JSON.parse(localStorage.getItem('valora_investments_v1') || 'null') || [
+                { id: 1, tipo: 'compra', activo: 'VWCE', fecha: '2026-11-10', cantidad: 10, precio: 128.50, comision: 0 }
+            ];
+            guardarTodo();
+        }
+
+        function guardarTodo() {
+            localStorage.setItem('valora_accounts_v1', JSON.stringify(cuentas));
+            localStorage.setItem('valora_transactions_v1', JSON.stringify(movimientos));
+            localStorage.setItem('valora_fixed_expenses_v1', JSON.stringify(gastosFijos));
+            localStorage.setItem('valora_investments_v1', JSON.stringify(inversiones));
+        }
+
+        function renderizarTodo() {
+            renderizarPatrimonio();
+            renderizarKPIs();
+            renderizarMovimientos();
+            renderizarGastosFijos();
+            renderizarInversiones();
+        }
+
+        // PATRIMONIO Y CUENTAS
+        function renderizarPatrimonio() {
+            const activos = cuentas.filter(c => c.tipo !== 'Deuda').reduce((s, c) => s + Number(c.saldo || 0), 0);
+            const deudas = cuentas.filter(c => c.tipo === 'Deuda').reduce((s, c) => s + Math.abs(Number(c.saldo || 0)), 0);
+            document.getElementById('totalActivos').textContent = fmtEUR(activos);
+            document.getElementById('totalDeudas').textContent = fmtEUR(deudas);
+            document.getElementById('patrimonioTotal').textContent = fmtEUR(activos - deudas);
+
+            const grid = document.getElementById('gridCuentasResumen');
+            if (!grid) return;
+            grid.innerHTML = cuentas.map(c => `
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-4 border border-black/[0.05] dark:border-white/[0.08] flex flex-col justify-between gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background:${c.color || '#0071E3'}"></span>
+                            <div>
+                                <p class="text-xs font-semibold">${c.nombre}</p>
+                                <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">${c.entidad || c.tipo}</p>
+                            </div>
+                        </div>
+                        <button onclick="borrarCuenta(${c.id})" class="text-[#6E6E73] hover:text-rose-500 text-sm leading-none" title="Borrar">&times;</button>
+                    </div>
+                    <p class="text-lg font-semibold tabular-nums">${fmtEUR(c.saldo)}</p>
+                </div>
+            `).join('');
+        }
+
+        function abrirModalCuenta() {
+            document.getElementById('cuentaId').value = '';
+            document.getElementById('cuentaNombre').value = '';
+            document.getElementById('cuentaEntidad').value = '';
+            document.getElementById('cuentaSaldo').value = '';
+            document.getElementById('modalCuenta').classList.remove('hidden');
+            document.getElementById('modalCuenta').classList.add('flex');
+        }
+        function cerrarModalCuenta() {
+            document.getElementById('modalCuenta').classList.add('hidden');
+            document.getElementById('modalCuenta').classList.remove('flex');
+        }
+        function guardarCuenta(e) {
+            e.preventDefault();
+            cuentas.push({
+                id: Date.now(),
+                nombre: document.getElementById('cuentaNombre').value.trim(),
+                entidad: document.getElementById('cuentaEntidad').value.trim(),
+                tipo: document.getElementById('cuentaTipo').value,
+                saldo: Number(document.getElementById('cuentaSaldo').value),
+                color: document.getElementById('cuentaColor').value
+            });
+            guardarTodo();
+            cerrarModalCuenta();
+            renderizarPatrimonio();
+            mostrarToast('Cuenta guardada');
+        }
+        function borrarCuenta(id) {
+            cuentas = cuentas.filter(c => c.id !== id);
+            guardarTodo();
+            renderizarPatrimonio();
+        }
+
+        // KPIs Y GRÁFICOS
+        function renderizarKPIs() {
+            const ing = movimientos.filter(m => m.tipo === 'ingreso');
+            const gas = movimientos.filter(m => m.tipo === 'gasto');
+            const tIng = ing.reduce((s, m) => s + Number(m.monto), 0);
+            const tGas = gas.reduce((s, m) => s + Number(m.monto), 0);
+            const tasa = tIng > 0 ? Math.max(0, Math.round(((tIng - tGas) / tIng) * 100)) : 0;
+
+            document.getElementById('kpiBalance').textContent = fmtEUR(tIng - tGas);
+            document.getElementById('kpiIngresos').textContent = fmtEUR(tIng);
+            document.getElementById('kpiIngresosCount').textContent = `${ing.length} registros`;
+            document.getElementById('kpiGastos').textContent = fmtEUR(tGas);
+            document.getElementById('kpiGastosCount').textContent = `${gas.length} registros`;
+            document.getElementById('kpiTasaAhorro').textContent = `${tasa}%`;
+            document.getElementById('kpiBarraAhorro').style.width = `${Math.min(100, tasa)}%`;
+
+            const filtroMes = document.getElementById('filtroMes');
+            if (filtroMes && filtroMes.options.length === 0) {
+                filtroMes.innerHTML = '<option value="todos">Todos los periodos</option>';
+            }
+
+            if (window.Chart) {
+                const ctxM = document.getElementById('graficoMensual');
+                if (ctxM) {
+                    if (chartMensual) chartMensual.destroy();
+                    chartMensual = new Chart(ctxM, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Total'],
+                            datasets: [
+                                { label: 'Ingresos', data: [tIng], backgroundColor: '#10b981', borderRadius: 8 },
+                                { label: 'Gastos', data: [tGas], backgroundColor: '#f43f5e', borderRadius: 8 }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+
+                const porCat = {};
+                gas.forEach(m => { porCat[m.categoria] = (porCat[m.categoria] || 0) + Number(m.monto); });
+                const labels = Object.keys(porCat);
+                const valores = Object.values(porCat);
+                const msgSin = document.getElementById('mensajeSinGastos');
+                if (msgSin) msgSin.classList.toggle('hidden', labels.length > 0);
+                const ctxC = document.getElementById('graficoCategorias');
+                if (ctxC) {
+                    if (chartCategorias) chartCategorias.destroy();
+                    chartCategorias = new Chart(ctxC, {
+                        type: 'doughnut',
+                        data: {
+                            labels,
+                            datasets: [{ data: valores, backgroundColor: ['#0071E3', '#f59e0b', '#10b981', '#f43f5e', '#8b5cf6', '#06b6d4'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+            }
+        }
+
+        // MOVIMIENTOS
+        function renderizarMovimientos() {
+            const q = (document.getElementById('buscarMov')?.value || '').toLowerCase();
+            const tipo = document.getElementById('filtroTipoMov')?.value || 'todos';
+            const lista = movimientos.filter(m =>
+                (tipo === 'todos' || m.tipo === tipo) &&
+                (m.concepto.toLowerCase().includes(q) || m.categoria.toLowerCase().includes(q))
+            ).sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+            const tbody = document.getElementById('tablaMovimientos');
+            const vacia = document.getElementById('movTablaVacia');
+            if (!tbody) return;
+            if (vacia) vacia.classList.toggle('hidden', lista.length > 0);
+
+            tbody.innerHTML = lista.map(m => `
+                <tr>
+                    <td class="px-5 py-3 text-[#6E6E73]">${m.fecha}</td>
+                    <td class="px-5 py-3 font-medium">${m.concepto}</td>
+                    <td class="px-5 py-3 text-[#6E6E73]">${m.categoria}</td>
+                    <td class="px-5 py-3 text-right font-semibold ${m.tipo === 'ingreso' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${m.tipo === 'ingreso' ? '+' : '-'}${fmtEUR(m.monto)}</td>
+                    <td class="px-5 py-3 text-right"><button onclick="borrarMovimiento(${m.id})" class="text-[#6E6E73] hover:text-rose-500">&times;</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function setTipoMov(tipo) {
+            document.getElementById('movTipo').value = tipo;
+            document.getElementById('btnTipoGasto').className = tipo === 'gasto'
+                ? 'py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2C2C2E] shadow-sm'
+                : 'py-1.5 rounded-full text-xs font-medium text-[#6E6E73]';
+            document.getElementById('btnTipoIngreso').className = tipo === 'ingreso'
+                ? 'py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2C2C2E] shadow-sm'
+                : 'py-1.5 rounded-full text-xs font-medium text-[#6E6E73]';
+        }
+        function abrirModalMovimiento() {
+            setTipoMov('gasto');
+            document.getElementById('movMonto').value = '';
+            document.getElementById('movConcepto').value = '';
+            document.getElementById('movFecha').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('modalMovimiento').classList.remove('hidden');
+            document.getElementById('modalMovimiento').classList.add('flex');
+        }
+        function cerrarModalMovimiento() {
+            document.getElementById('modalMovimiento').classList.add('hidden');
+            document.getElementById('modalMovimiento').classList.remove('flex');
+        }
+        function guardarMovimiento(e) {
+            e.preventDefault();
+            movimientos.push({
+                id: Date.now(),
+                tipo: document.getElementById('movTipo').value,
+                monto: Number(document.getElementById('movMonto').value),
+                concepto: document.getElementById('movConcepto').value.trim(),
+                categoria: document.getElementById('movCategoria').value,
+                fecha: document.getElementById('movFecha').value
+            });
+            guardarTodo();
+            cerrarModalMovimiento();
+            renderizarKPIs();
+            renderizarMovimientos();
+            mostrarToast('Movimiento guardado');
+        }
+        function borrarMovimiento(id) {
+            movimientos = movimientos.filter(m => m.id !== id);
+            guardarTodo();
+            renderizarKPIs();
+            renderizarMovimientos();
+        }
+
+        // GASTOS FIJOS
+        function equivMensual(g) {
+            const imp = Number(g.importe) || 0;
+            if (g.frecuencia === 'trimestral') return imp / 3;
+            if (g.frecuencia === 'semestral') return imp / 6;
+            if (g.frecuencia === 'anual') return imp / 12;
+            return imp;
+        }
+        function renderizarGastosFijos() {
+            const sorted = [...gastosFijos].sort((a, b) => a.fecha.localeCompare(b.fecha));
+            const medio = sorted.reduce((s, g) => s + equivMensual(g), 0);
+            document.getElementById('gfMedioMensual').textContent = fmtEUR(medio);
+            document.getElementById('gfTotalAnual').textContent = fmtEUR(medio * 12);
+            document.getElementById('gfCount').textContent = `${sorted.length} gastos registrados`;
+            document.getElementById('gfProximoNombre').textContent = sorted[0] ? sorted[0].concepto : '—';
+            document.getElementById('gfProximoFecha').textContent = sorted[0] ? `${sorted[0].fecha} · ${fmtEUR(sorted[0].importe)}` : 'Sin cobros pendientes';
+
+            const tbody = document.getElementById('tablaGastosFijos');
+            const vacia = document.getElementById('gfTablaVacia');
+            if (!tbody) return;
+            if (vacia) vacia.classList.toggle('hidden', sorted.length > 0);
+            tbody.innerHTML = sorted.map(g => `
+                <tr>
+                    <td class="px-5 py-3 font-medium">${g.concepto}</td>
+                    <td class="px-5 py-3 capitalize text-[#6E6E73]">${g.frecuencia}</td>
+                    <td class="px-5 py-3 text-[#6E6E73]">${g.fecha}</td>
+                    <td class="px-5 py-3 text-right">${fmtEUR(g.importe)}</td>
+                    <td class="px-5 py-3 text-right font-semibold text-[#0071E3]">${fmtEUR(equivMensual(g))}</td>
+                    <td class="px-5 py-3 text-right"><button onclick="borrarGastoFijo(${g.id})" class="text-[#6E6E73] hover:text-rose-500">&times;</button></td>
+                </tr>
+            `).join('');
+        }
+        function abrirModalGastoFijo() {
+            document.getElementById('gfConcepto').value = '';
+            document.getElementById('gfImporte').value = '';
+            document.getElementById('gfFecha').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('modalGastoFijo').classList.remove('hidden');
+            document.getElementById('modalGastoFijo').classList.add('flex');
+        }
+        function cerrarModalGastoFijo() {
+            document.getElementById('modalGastoFijo').classList.add('hidden');
+            document.getElementById('modalGastoFijo').classList.remove('flex');
+        }
+        function guardarGastoFijo(e) {
+            e.preventDefault();
+            gastosFijos.push({
+                id: Date.now(),
+                concepto: document.getElementById('gfConcepto').value.trim(),
+                importe: Number(document.getElementById('gfImporte').value),
+                frecuencia: document.getElementById('gfFrecuencia').value,
+                fecha: document.getElementById('gfFecha').value,
+                categoria: document.getElementById('gfCategoria').value
+            });
+            guardarTodo();
+            cerrarModalGastoFijo();
+            renderizarGastosFijos();
+            mostrarToast('Gasto fijo guardado');
+        }
+        function borrarGastoFijo(id) {
+            gastosFijos = gastosFijos.filter(g => g.id !== id);
+            guardarTodo();
+            renderizarGastosFijos();
+        }
+
+        // INVERSIONES
+        function renderizarInversiones() {
+            const filtro = document.getElementById('filtroTipoInv')?.value || 'todas';
+            const compras = inversiones.filter(i => i.tipo === 'compra');
+            const ventas = inversiones.filter(i => i.tipo === 'venta');
+            const tComp = compras.reduce((s, i) => s + (i.cantidad * i.precio + Number(i.comision || 0)), 0);
+            const tVent = ventas.reduce((s, i) => s + (i.cantidad * i.precio - Number(i.comision || 0)), 0);
+            document.getElementById('invCapitalNeto').textContent = fmtEUR(tComp - tVent);
+            document.getElementById('invTotalCompras').textContent = fmtEUR(tComp);
+            document.getElementById('invComprasCount').textContent = `${compras.length} operaciones`;
+            document.getElementById('invTotalVentas').textContent = fmtEUR(tVent);
+            document.getElementById('invVentasCount').textContent = `${ventas.length} operaciones`;
+
+            const lista = inversiones.filter(i => filtro === 'todas' || i.tipo === filtro).sort((a, b) => b.fecha.localeCompare(a.fecha));
+            const tbody = document.getElementById('tablaInversiones');
+            const vacia = document.getElementById('invTablaVacia');
+            if (!tbody) return;
+            if (vacia) vacia.classList.toggle('hidden', lista.length > 0);
+            tbody.innerHTML = lista.map(i => `
+                <tr>
+                    <td class="px-4 py-3 text-[#6E6E73]">${i.fecha}</td>
+                    <td class="px-4 py-3 font-semibold">${i.activo}</td>
+                    <td class="px-4 py-3 capitalize ${i.tipo === 'compra' ? 'text-[#0071E3]' : 'text-emerald-600'}">${i.tipo}</td>
+                    <td class="px-4 py-3 text-right">${i.cantidad}</td>
+                    <td class="px-4 py-3 text-right">${fmtEUR(i.precio)}</td>
+                    <td class="px-4 py-3 text-right font-semibold">${fmtEUR(i.cantidad * i.precio)}</td>
+                    <td class="px-4 py-3 text-right"><button onclick="borrarInversion(${i.id})" class="text-[#6E6E73] hover:text-rose-500">&times;</button></td>
+                </tr>
+            `).join('');
+
+            const porActivo = {};
+            inversiones.forEach(i => {
+                const v = i.cantidad * i.precio;
+                porActivo[i.activo] = (porActivo[i.activo] || 0) + (i.tipo === 'compra' ? v : -v);
+            });
+            const labels = Object.keys(porActivo).filter(k => porActivo[k] > 0);
+            const valores = labels.map(k => porActivo[k]);
+            document.getElementById('mensajeSinInversiones')?.classList.toggle('hidden', labels.length > 0);
+            if (window.Chart) {
+                const ctx = document.getElementById('graficoInversiones');
+                if (ctx) {
+                    if (chartInversiones) chartInversiones.destroy();
+                    chartInversiones = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: { labels, datasets: [{ data: valores, backgroundColor: ['#0071E3', '#10b981', '#f59e0b', '#6366f1', '#ec4899'] }] },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+            }
+        }
+        function setTipoInv(tipo) {
+            document.getElementById('invTipo').value = tipo;
+            document.getElementById('btnInvCompra').className = tipo === 'compra'
+                ? 'py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2C2C2E] shadow-sm'
+                : 'py-1.5 rounded-full text-xs font-medium text-[#6E6E73]';
+            document.getElementById('btnInvVenta').className = tipo === 'venta'
+                ? 'py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2C2C2E] shadow-sm'
+                : 'py-1.5 rounded-full text-xs font-medium text-[#6E6E73]';
+        }
+        function abrirModalInversion() {
+            setTipoInv('compra');
+            document.getElementById('invActivo').value = '';
+            document.getElementById('invCantidad').value = '';
+            document.getElementById('invPrecio').value = '';
+            document.getElementById('invFecha').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('modalInversion').classList.remove('hidden');
+            document.getElementById('modalInversion').classList.add('flex');
+        }
+        function cerrarModalInversion() {
+            document.getElementById('modalInversion').classList.add('hidden');
+            document.getElementById('modalInversion').classList.remove('flex');
+        }
+        function guardarInversion(e) {
+            e.preventDefault();
+            inversiones.push({
+                id: Date.now(),
+                tipo: document.getElementById('invTipo').value,
+                activo: document.getElementById('invActivo').value.trim().toUpperCase(),
+                fecha: document.getElementById('invFecha').value,
+                cantidad: Number(document.getElementById('invCantidad').value),
+                precio: Number(document.getElementById('invPrecio').value),
+                comision: Number(document.getElementById('invComision').value || 0)
+            });
+            guardarTodo();
+            cerrarModalInversion();
+            renderizarInversiones();
+            mostrarToast('Operación registrada');
+        }
+        function borrarInversion(id) {
+            inversiones = inversiones.filter(i => i.id !== id);
+            guardarTodo();
+            renderizarInversiones();
+        }
+
+        // CALCULADORA FINANCIERA (3 MODOS)
+        function cambiarModoCF(modo) {
+            modoCF = modo;
+            document.querySelectorAll('[data-cf-modo]').forEach(b => {
+                const act = b.getAttribute('data-cf-modo') === modo;
+                b.className = act
+                    ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#0071E3] text-white transition'
+                    : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white transition';
+            });
+            document.getElementById('cfCampoObjetivo').classList.toggle('hidden', modo === 'cuanto');
+            document.getElementById('cfCampoAhorro').classList.toggle('hidden', modo === 'ahorrar');
+            document.getElementById('cfCampoAnios').classList.toggle('hidden', modo === 'cuando');
+            calcularCF();
+        }
+        function cargarEjemploCF() {
+            const p = cuentas.filter(c => c.tipo !== 'Deuda').reduce((s, c) => s + Number(c.saldo || 0), 0);
+            document.getElementById('cfPatrimonio').value = p > 0 ? p : 25000;
+            document.getElementById('cfObjetivo').value = 300000;
+            document.getElementById('cfAhorro').value = 500;
+            document.getElementById('cfAnios').value = 15;
+            document.getElementById('cfRentabilidad').value = 7;
+            calcularCF();
+        }
+        function calcularCF() {
+            const p = Number(document.getElementById('cfPatrimonio').value) || 0;
+            const obj = Number(document.getElementById('cfObjetivo').value) || 0;
+            const pm = Number(document.getElementById('cfAhorro').value) || 0;
+            const anios = Number(document.getElementById('cfAnios').value) || 0;
+            const r = (Number(document.getElementById('cfRentabilidad').value) || 0) / 100 / 12;
+            const box = document.getElementById('cfResultado');
+            if (!box) return;
+
+            if (modoCF === 'cuando') {
+                if (obj <= 0 || pm <= 0) { box.textContent = 'Indica un objetivo (€) y un ahorro mensual para ver cuánto tardarías en alcanzarlo.'; return; }
+                let saldo = p, meses = 0;
+                while (saldo < obj && meses < 1200) { saldo = saldo * (1 + r) + pm; meses++; }
+                box.innerHTML = meses >= 1200 ? 'Con estos datos supera los 100 años.' : `Alcanzarías <strong>${fmtEUR(obj)}</strong> en aprox. <strong>${Math.floor(meses / 12)} años y ${meses % 12} meses</strong>.`;
+            } else if (modoCF === 'cuanto') {
+                if (anios <= 0) { box.textContent = 'Indica un horizonte en años.'; return; }
+                let saldo = p;
+                for (let i = 0; i < anios * 12; i++) saldo = saldo * (1 + r) + pm;
+                box.innerHTML = `En <strong>${anios} años</strong> tendrías aprox. <strong class="text-[#0071E3]">${fmtEUR(saldo)}</strong>.`;
+            } else {
+                if (obj <= 0 || anios <= 0) { box.textContent = 'Indica un objetivo (€) y un horizonte en años.'; return; }
+                const n = anios * 12;
+                const fvP = p * Math.pow(1 + r, n);
+                const req = r > 0 ? (obj - fvP) * r / (Math.pow(1 + r, n) - 1) : (obj - p) / n;
+                box.innerHTML = req <= 0 ? '¡Ya alcanzarías el objetivo sin aportar más!' : `Necesitarías ahorrar aprox. <strong class="text-[#0071E3]">${fmtEUR(req)} / mes</strong>.`;
+            }
+        }
+
+        // INTERÉS COMPUESTO
+        function calcularInteresCompuesto() {
+            const c0 = Number(document.getElementById('icInicial')?.value) || 0;
+            const pm = Number(document.getElementById('icAportacion')?.value) || 0;
+            const r = (Number(document.getElementById('icTasa')?.value) || 0) / 100;
+            const anios = Math.max(1, Number(document.getElementById('icAnios')?.value) || 1);
+
+            const labels = [], serieTotal = [], serieAport = [];
+            let saldo = c0, aportado = c0;
+            for (let a = 0; a <= anios; a++) {
+                labels.push(`Año ${a}`);
+                serieTotal.push(Math.round(saldo));
+                serieAport.push(Math.round(aportado));
+                for (let m = 0; m < 12; m++) {
+                    saldo = saldo * (1 + r / 12) + pm;
+                    aportado += pm;
+                }
+            }
+            const finalVal = serieTotal[serieTotal.length - 1];
+            const aportVal = serieAport[serieAport.length - 1];
+            const elF = document.getElementById('icFinal');
+            if (elF) elF.textContent = fmtEUR(finalVal);
+            const elA = document.getElementById('icAportado');
+            if (elA) elA.textContent = fmtEUR(aportVal);
+            const elI = document.getElementById('icIntereses');
+            if (elI) elI.textContent = fmtEUR(finalVal - aportVal);
+
+            if (window.Chart) {
+                const ctx = document.getElementById('graficoInteresCompuesto');
+                if (ctx) {
+                    if (chartIC) chartIC.destroy();
+                    chartIC = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [
+                                { label: 'Capital Final', data: serieTotal, borderColor: '#0071E3', backgroundColor: 'rgba(0,113,227,0.1)', fill: true, tension: 0.3 },
+                                { label: 'Total Aportado', data: serieAport, borderColor: '#98989D', borderDash: [4, 4], fill: false, tension: 0.3 }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+            }
+        }
+
+        // IMPORTAR / EXPORTAR CSV
+        function abrirModalImportar() {
+            document.getElementById('modalImportar').classList.remove('hidden');
+            document.getElementById('modalImportar').classList.add('flex');
+        }
+        function cerrarModalImportar() {
+            document.getElementById('modalImportar').classList.add('hidden');
+            document.getElementById('modalImportar').classList.remove('flex');
+        }
+        function exportarCSV() {
+            const filas = ['Fecha;Tipo;Concepto;Categoría;Importe', ...movimientos.map(m => `${m.fecha};${m.tipo};${m.concepto};${m.categoria};${m.monto}`)];
+            const blob = new Blob(['\uFEFF' + filas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'vaLora_movimientos.csv';
+            a.click();
+        }
+        function descargarPlantillaCSV() {
+            const blob = new Blob(['\uFEFFFecha;Tipo;Concepto;Categoría;Importe\n2026-12-17;gasto;Ejemplo;Otros;10.00'], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'vaLora_plantilla.csv';
+            a.click();
+        }
+        function importarCSV(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const lines = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+                lines.forEach(l => {
+                    const [fecha, tipo, concepto, categoria, importe] = l.split(/[;,]/);
+                    if (fecha && concepto && importe) {
+                        movimientos.push({ id: Date.now() + Math.random(), fecha: fecha.trim(), tipo: (tipo || 'gasto').toLowerCase().includes('ing') ? 'ingreso' : 'gasto', concepto: concepto.trim(), categoria: (categoria || 'Otros').trim(), monto: Number(importe.replace(',', '.')) || 0 });
+                    }
+                });
+                guardarTodo();
+                renderizarTodo();
+                cerrarModalImportar();
+                mostrarToast(`Importados ${lines.length} movimientos`);
+            };
+            reader.readAsText(file);
+        }
+
+        // =====================================================================
+        // INICIALIZACIÓN Y SERVICE WORKER (PWA)
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            aplicarTemaInicial();
+            const optsCat = CATEGORIAS.map(c => `<option value="${c}">${c}</option>`).join('');
+            const movCat = document.getElementById('movCategoria');
+            const gfCat = document.getElementById('gfCategoria');
+            if (movCat) movCat.innerHTML = optsCat;
+            if (gfCat) gfCat.innerHTML = optsCat;
+            if (typeof cargarDatos === 'function') cargarDatos();
+            cambiarPestana('resumen');
+            if (typeof renderizarTodo === 'function') renderizarTodo();
+            if (typeof calcularInteresCompuesto === 'function') calcularInteresCompuesto();
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
