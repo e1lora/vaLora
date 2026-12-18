@@ -1,7 +1,7 @@
-const CACHE_NAME = 'valora-cache-v4';
+const CACHE_NAME = 'valora-cache-v6';
 const ASSETS = [
-  './',
-  './manifest.json'
+  '/vaLora/',
+  '/vaLora/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
