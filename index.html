@@ -273,6 +273,11 @@
             <!-- KPIs de Planificador de gastos -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Próximo Cobro</p>
+                    <div id="gfProximoNombre" class="text-lg font-semibold truncate mt-1">—</div>
+                    <p id="gfProximoFecha" class="text-xs text-[#6E6E73] dark:text-[#98989D] mt-1 tabular-nums">Sin cobros pendientes</p>
+                </div>
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
                     <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Gasto Medio Mensual</p>
                     <div id="gfMedioMensual" class="text-2xl sm:text-3xl font-semibold tabular-nums text-[#0071E3] mt-1">0,00 €</div>
                     <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Solo gastos periódicos prorrateados</p>
@@ -282,27 +287,12 @@
                     <div id="gfTotalAnual" class="text-2xl sm:text-3xl font-semibold tabular-nums mt-1">0,00 €</div>
                     <p id="gfCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 gastos registrados</p>
                 </div>
-                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
-                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Próximo Cobro</p>
-                    <div id="gfProximoNombre" class="text-lg font-semibold truncate mt-1">—</div>
-                    <p id="gfProximoFecha" class="text-xs text-[#6E6E73] dark:text-[#98989D] mt-1 tabular-nums">Sin cobros pendientes</p>
-                </div>
             </div>
 
             <!-- Gráfica por Categoría + Listado de Gastos -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
-                    <h3 class="text-sm font-semibold">Gastos por Categoría</h3>
-                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Distribución de gastos planificados</p>
-                    <div class="relative h-52 w-full flex items-center justify-center">
-                        <canvas id="graficoCategoriasGF"></canvas>
-                        <p id="mensajeSinGastosGF" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin gastos planificados</p>
-                    </div>
-                    <div id="leyendaCategoriasGF" class="mt-4 space-y-1.5 text-xs"></div>
-                </div>
-
+            <div class="grid grid-cols-1 gap-4">
                 <!-- Tabla de Gastos Planificados -->
-                <div class="lg:col-span-2 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
                     <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between">
                         <h3 class="text-sm font-semibold">Listado de Gastos Planificados</h3>
                         <span class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">Ordenados por fecha de cobro</span>
@@ -325,6 +315,17 @@
                     <div id="gfTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
                         No tienes gastos planificados registrados todavía.
                     </div>
+                </div>
+
+                <!-- Gastos por Categoría (al final) -->
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
+                    <h3 class="text-sm font-semibold">Gastos por Categoría</h3>
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Distribución de gastos planificados</p>
+                    <div class="relative h-56 w-full flex items-center justify-center">
+                        <canvas id="graficoCategoriasGF"></canvas>
+                        <p id="mensajeSinGastosGF" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin gastos planificados</p>
+                    </div>
+                    <div id="leyendaCategoriasGF" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 text-xs"></div>
                 </div>
             </div>
         </section>
@@ -1754,6 +1755,134 @@
                 est.textContent = 'Guardado';
                 clearTimeout(window.__notasTimer);
                 window.__notasTimer = setTimeout(() => { est.textContent = ''; }, 1500);
+            }
+        }
+
+        // CALCULADORA DE INTERÉS COMPUESTO
+        function calcularInteresCompuesto() {
+            const inicial = Math.max(0, Number(document.getElementById('icInicial')?.value) || 0);
+            const aportacion = Math.max(0, Number(document.getElementById('icAportacion')?.value) || 0);
+            const tasaAnual = Math.max(0, Number(document.getElementById('icTasa')?.value) || 0);
+            const anios = Math.max(1, Math.min(60, Number(document.getElementById('icAnios')?.value) || 1));
+            const fechaInicioStr = document.getElementById('icFechaInicio')?.value || '';
+
+            const hoy = new Date();
+            const inicio = fechaInicioStr ? new Date(fechaInicioStr + 'T00:00:00') : hoy;
+            const anioInicio = inicio.getFullYear();
+
+            const r = tasaAnual / 100 / 12;
+            const totalMeses = anios * 12;
+
+            // Meses transcurridos desde la fecha de inicio hasta hoy
+            let mesesHoy = 0;
+            if (fechaInicioStr) {
+                mesesHoy = (hoy.getFullYear() - inicio.getFullYear()) * 12 + (hoy.getMonth() - inicio.getMonth());
+                mesesHoy = Math.max(0, Math.min(totalMeses, mesesHoy));
+            }
+
+            const labels = [];
+            const serieTotal = [];
+            const serieAport = [];
+
+            let saldo = inicial;
+            let aportado = inicial;
+            let saldoHoy = inicial;
+
+            labels.push(String(anioInicio));
+            serieTotal.push(Number(saldo.toFixed(2)));
+            serieAport.push(Number(aportado.toFixed(2)));
+
+            for (let m = 1; m <= totalMeses; m++) {
+                saldo = saldo * (1 + r) + aportacion;
+                aportado += aportacion;
+                if (m === mesesHoy) {
+                    saldoHoy = saldo;
+                }
+                if (m % 12 === 0) {
+                    labels.push(String(anioInicio + (m / 12)));
+                    serieTotal.push(Number(saldo.toFixed(2)));
+                    serieAport.push(Number(aportado.toFixed(2)));
+                }
+            }
+
+            const intereses = Math.max(0, saldo - aportado);
+
+            const elFinal = document.getElementById('icFinal');
+            if (elFinal) elFinal.textContent = fmtEUR(saldo);
+            const elAport = document.getElementById('icAportado');
+            if (elAport) elAport.textContent = fmtEUR(aportado);
+            const elInt = document.getElementById('icIntereses');
+            if (elInt) elInt.textContent = fmtEUR(intereses);
+
+            const elHoyVal = document.getElementById('icHoyValor');
+            if (elHoyVal) elHoyVal.textContent = fmtEUR(saldoHoy);
+            const elHoySub = document.getElementById('icHoySub');
+            if (elHoySub) {
+                const yHoy = Math.floor(mesesHoy / 12);
+                const mHoy = mesesHoy % 12;
+                elHoySub.textContent = fechaInicioStr
+                    ? `Mes ${mesesHoy} (${yHoy}a ${mHoy}m)`
+                    : 'Sin fecha de inicio';
+            }
+
+            if (window.Chart) {
+                const ctx = document.getElementById('graficoInteresCompuesto');
+                if (ctx) {
+                    if (chartIC) chartIC.destroy();
+
+                    const anioHoyIdx = Math.min(anios, Math.round(mesesHoy / 12));
+                    const pointRadii = labels.map((_, idx) => (fechaInicioStr && idx === anioHoyIdx ? 6 : 2));
+                    const pointColors = labels.map((_, idx) => (fechaInicioStr && idx === anioHoyIdx ? '#f43f5e' : '#0071E3'));
+
+                    chartIC = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [
+                                {
+                                    label: 'Capital Total',
+                                    data: serieTotal,
+                                    borderColor: '#0071E3',
+                                    backgroundColor: 'rgba(0, 113, 227, 0.12)',
+                                    fill: true,
+                                    tension: 0.3,
+                                    pointRadius: pointRadii,
+                                    pointBackgroundColor: pointColors,
+                                    pointBorderColor: '#ffffff',
+                                    pointBorderWidth: 1.5
+                                },
+                                {
+                                    label: 'Total Aportado',
+                                    data: serieAport,
+                                    borderColor: '#98989D',
+                                    borderDash: [5, 5],
+                                    fill: false,
+                                    tension: 0.1,
+                                    pointRadius: 0
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: (item) => `${item.dataset.label}: ${fmtEUR(item.parsed.y)}`
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    ticks: {
+                                        callback: (v) => new Intl.NumberFormat('es-ES', { notation: 'compact', compactDisplay: 'short' }).format(v) + ' €'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
             }
         }
 
