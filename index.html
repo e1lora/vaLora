@@ -114,7 +114,7 @@
             <!-- Segmented Control (Escritorio) -->
             <nav class="hidden md:flex items-center p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08]" aria-label="Navegación principal">
                 <button data-tab="resumen" onclick="cambiarPestana('resumen')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Resumen</button>
-                <button data-tab="gastosFijos" onclick="cambiarPestana('gastosFijos')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Gastos fijos</button>
+                <button data-tab="gastosFijos" onclick="cambiarPestana('gastosFijos')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Planificador de gastos</button>
                 <button data-tab="inversiones" onclick="cambiarPestana('inversiones')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Inversiones</button>
                 <button data-tab="movimientos" onclick="cambiarPestana('movimientos')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Movimientos</button>
                 <button data-tab="calculadoras" onclick="cambiarPestana('calculadoras')" class="px-4 py-1.5 rounded-full text-xs font-medium transition">Calculadoras</button>
@@ -143,7 +143,7 @@
         <div class="md:hidden px-4 pb-2.5">
             <nav class="grid grid-cols-5 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-center">
                 <button data-tab="resumen" onclick="cambiarPestana('resumen')" class="py-1.5 rounded-full text-[11px] font-medium transition">Resumen</button>
-                <button data-tab="gastosFijos" onclick="cambiarPestana('gastosFijos')" class="py-1.5 rounded-full text-[11px] font-medium transition">Fijos</button>
+                <button data-tab="gastosFijos" onclick="cambiarPestana('gastosFijos')" class="py-1.5 rounded-full text-[11px] font-medium transition">Planif.</button>
                 <button data-tab="inversiones" onclick="cambiarPestana('inversiones')" class="py-1.5 rounded-full text-[11px] font-medium transition">Invers.</button>
                 <button data-tab="movimientos" onclick="cambiarPestana('movimientos')" class="py-1.5 rounded-full text-[11px] font-medium transition">Movs.</button>
                 <button data-tab="calculadoras" onclick="cambiarPestana('calculadoras')" class="py-1.5 rounded-full text-[11px] font-medium transition">Calc.</button>
@@ -174,11 +174,11 @@
                     </div>
                     <p id="patrimonioSubtitulo" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1 tabular-nums"></p>
                 </div>
-                <button onclick="abrirModalCuenta()" class="px-4 py-2 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] hover:bg-black/[0.03] dark:hover:bg-white/[0.08] text-xs font-medium transition self-start sm:self-auto shadow-sm">+ Añadir cuenta</button>
+                <button onclick="abrirModalCuenta()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition self-start sm:self-auto shadow-sm">+ Añadir cuenta</button>
             </div>
 
             <!-- Tira de Cuentas -->
-            <div id="gridCuentasResumen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <div id="gridCuentasResumen" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4"></div>
         </section>
 
         <!-- SECCIÓN: KPIs MENSUALES (RESUMEN) -->
@@ -207,11 +207,9 @@
                     <p id="kpiGastosCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 registros</p>
                 </div>
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Tasa de Ahorro</p>
-                        <span id="kpiTasaAhorro" class="text-xs font-semibold tabular-nums text-[#0071E3]">0%</span>
-                    </div>
-                    <div class="w-full h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1] mt-3 overflow-hidden">
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Tasa de Ahorro</p>
+                    <div id="kpiTasaAhorro" class="text-2xl font-semibold tabular-nums text-[#0071E3] mt-1">0%</div>
+                    <div class="w-full h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1] mt-2.5 overflow-hidden">
                         <div id="kpiBarraAhorro" class="h-full bg-[#0071E3] rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                     <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-2">Porcentaje de ingresos ahorrado</p>
@@ -220,41 +218,64 @@
         </section>
 
         <!-- SECCIÓN: GRÁFICOS (RESUMEN) -->
-        <section id="seccionGraficos" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="lg:col-span-2 bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-black/[0.05] dark:border-white/[0.08]">
+        <section id="seccionGraficos" class="grid grid-cols-1 gap-4">
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-black/[0.05] dark:border-white/[0.08]">
                 <h3 class="text-sm font-semibold">Ingresos vs. Gastos</h3>
                 <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Comparativa del mes anterior y el mes actual</p>
                 <div class="relative h-64 w-full">
                     <canvas id="graficoMensual"></canvas>
                 </div>
             </div>
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
-                <h3 class="text-sm font-semibold">Gastos por Categoría</h3>
-                <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Distribución del periodo</p>
-                <div class="relative h-48 w-full flex items-center justify-center">
-                    <canvas id="graficoCategorias"></canvas>
-                    <p id="mensajeSinGastos" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin gastos en este periodo</p>
+        </section>
+
+        <!-- SECCIÓN: NOTAS Y TAREAS PENDIENTES (RESUMEN) -->
+        <section id="seccionNotasTareas" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Tareas pendientes -->
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 sm:p-6 border border-black/[0.05] dark:border-white/[0.08] flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-semibold">Tareas pendientes</h3>
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Pulsa en una tarea para tacharla</p>
+                    </div>
+                    <span id="tareasPendientesCount" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]">0</span>
                 </div>
-                <div id="leyendaCategorias" class="mt-4 space-y-1.5 text-xs"></div>
+                <form onsubmit="agregarTarea(event)" class="flex items-center gap-2">
+                    <input type="text" id="nuevaTareaInput" placeholder="Ej. Revisar seguro del coche..." class="flex-1 px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    <button type="submit" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shrink-0">Añadir</button>
+                </form>
+                <ul id="listaTareas" class="space-y-2 max-h-60 overflow-y-auto pr-1"></ul>
+                <p id="tareasVacias" class="hidden text-xs text-[#6E6E73] dark:text-[#98989D] text-center py-4">Sin tareas pendientes.</p>
+            </div>
+
+            <!-- Notas rápidas -->
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 sm:p-6 border border-black/[0.05] dark:border-white/[0.08] flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-semibold">Notas rápidas</h3>
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Se guardan automáticamente en tu dispositivo</p>
+                    </div>
+                    <span id="notasEstado" class="text-[11px] text-[#6E6E73] dark:text-[#98989D]"></span>
+                </div>
+                <textarea id="notasRapidas" oninput="guardarNotasRapidas()" rows="6" placeholder="Apunta ideas, recordatorios, objetivos financieros..." class="w-full flex-1 px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-xs sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#0071E3]"></textarea>
             </div>
         </section>
 
-        <!-- SECCIÓN: GASTOS FIJOS -->
+        <!-- SECCIÓN: PLANIFICADOR DE GASTOS -->
         <section id="seccionGastosFijos" class="hidden space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-2xl font-semibold tracking-tight">Gastos Fijos</h2>
-                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Controla recibos periódicos como seguro del coche, IBI, comunidad o suscripciones.</p>
+                    <h2 class="text-2xl font-semibold tracking-tight">Planificador de gastos</h2>
+                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Controla recibos periódicos y gastos puntuales que no se repiten.</p>
                 </div>
-                <button onclick="abrirModalGastoFijo()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Añadir gasto fijo</button>
+                <button onclick="abrirModalGastoFijo()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Añadir gasto</button>
             </div>
 
-            <!-- KPIs de Gastos Fijos -->
+            <!-- KPIs de Planificador de gastos -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
                     <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Gasto Medio Mensual</p>
                     <div id="gfMedioMensual" class="text-2xl sm:text-3xl font-semibold tabular-nums text-[#0071E3] mt-1">0,00 €</div>
-                    <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Prorrateo equivalente al mes</p>
+                    <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Solo gastos periódicos prorrateados</p>
                 </div>
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
                     <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Coste Total Anual</p>
@@ -268,53 +289,66 @@
                 </div>
             </div>
 
-            <!-- Tabla de Gastos Fijos -->
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
-                <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between">
-                    <h3 class="text-sm font-semibold">Listado de Gastos Fijos</h3>
-                    <span class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">Ordenados por fecha de cobro</span>
+            <!-- Gráfica por Categoría + Listado de Gastos -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
+                    <h3 class="text-sm font-semibold">Gastos por Categoría</h3>
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Distribución de gastos planificados</p>
+                    <div class="relative h-52 w-full flex items-center justify-center">
+                        <canvas id="graficoCategoriasGF"></canvas>
+                        <p id="mensajeSinGastosGF" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin gastos planificados</p>
+                    </div>
+                    <div id="leyendaCategoriasGF" class="mt-4 space-y-1.5 text-xs"></div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
-                        <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
-                            <tr>
-                                <th class="px-5 py-3">Concepto</th>
-                                <th class="px-5 py-3">Frecuencia</th>
-                                <th class="px-5 py-3">Próximo cobro</th>
-                                <th class="px-5 py-3 text-right">Importe</th>
-                                <th class="px-5 py-3 text-right">Equiv. / mes</th>
-                                <th class="px-5 py-3 text-right"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaGastosFijos" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
-                    </table>
-                </div>
-                <div id="gfTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
-                    No tienes gastos fijos registrados todavía.
+
+                <!-- Tabla de Gastos Planificados -->
+                <div class="lg:col-span-2 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
+                    <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between">
+                        <h3 class="text-sm font-semibold">Listado de Gastos Planificados</h3>
+                        <span class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">Ordenados por fecha de cobro</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
+                                <tr>
+                                    <th class="px-5 py-3">Concepto</th>
+                                    <th class="px-5 py-3">Frecuencia</th>
+                                    <th class="px-5 py-3">Fecha cobro</th>
+                                    <th class="px-5 py-3 text-right">Importe</th>
+                                    <th class="px-5 py-3 text-right">Equiv. / mes</th>
+                                    <th class="px-5 py-3 text-right"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaGastosFijos" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
+                        </table>
+                    </div>
+                    <div id="gfTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+                        No tienes gastos planificados registrados todavía.
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECCIÓN: INVERSIONES (REGISTRO DE COMPRA Y VENTA) -->
+        <!-- SECCIÓN: INVERSIONES -->
         <section id="seccionInversiones" class="hidden space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-semibold tracking-tight">Inversiones</h2>
-                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Registra tus operaciones de compra y venta de acciones, ETFs, fondos o cripto.</p>
+                    <p class="text-sm text-[#6E6E73] dark:text-[#98989D]">Registra compras y ventas, revisa tu cartera actual y simula precios objetivo.</p>
                 </div>
-                <button onclick="abrirModalInversion()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Registrar operación</button>
+                <button onclick="abrirModalInversion()" class="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium transition shadow-sm self-start sm:self-auto">+ Nueva operación</button>
             </div>
 
-            <!-- KPIs de Cartera -->
+            <!-- KPIs de Inversiones -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
-                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Capital Invertido (Neto)</p>
-                    <div id="invCapitalNeto" class="text-2xl sm:text-3xl font-semibold tabular-nums mt-1">0,00 €</div>
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Capital Neto Invertido</p>
+                    <div id="invCapitalNeto" class="text-2xl sm:text-3xl font-semibold tabular-nums text-[#0071E3] mt-1">0,00 €</div>
                     <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">Compras menos ventas</p>
                 </div>
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
                     <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Total Compras</p>
-                    <div id="invTotalCompras" class="text-2xl sm:text-3xl font-semibold tabular-nums text-[#0071E3] mt-1">0,00 €</div>
+                    <div id="invTotalCompras" class="text-2xl sm:text-3xl font-semibold tabular-nums mt-1">0,00 €</div>
                     <p id="invComprasCount" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1">0 operaciones</p>
                 </div>
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08]">
@@ -324,78 +358,78 @@
                 </div>
             </div>
 
-            <!-- Cartera Actual y Precio Objetivo de Venta -->
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
-                <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-sm font-semibold">Cartera Actual y Precio Objetivo de Venta</h3>
-                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Posiciones abiertas calculadas por precio medio ponderado</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mr-1">Objetivo:</span>
-                        <button type="button" onclick="setInvTargetPct(5)" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#0071E3] hover:text-white transition">+5%</button>
-                        <button type="button" onclick="setInvTargetPct(10)" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#0071E3] hover:text-white transition">+10%</button>
-                        <button type="button" onclick="setInvTargetPct(20)" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#0071E3] hover:text-white transition">+20%</button>
-                        <input type="number" id="invTargetPct" value="10" step="1" oninput="renderizarCarteraActual()" class="w-16 px-2 py-1 rounded-full text-[11px] text-center font-semibold bg-[#F5F5F7] dark:bg-[#2C2C2E] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
-                        <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
-                            <tr>
-                                <th class="px-5 py-3">Activo</th>
-                                <th class="px-5 py-3 text-right">Cantidad</th>
-                                <th class="px-5 py-3 text-right">Precio medio</th>
-                                <th class="px-5 py-3 text-right">Precio objetivo</th>
-                                <th class="px-5 py-3 text-right">Beneficio est.</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaCarteraActual" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
-                    </table>
-                </div>
-                <div id="carteraTablaVacia" class="hidden py-8 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
-                    Sin posiciones abiertas todavía.
-                </div>
-            </div>
-
-            <!-- Gráfico + Historial de Operaciones -->
+            <!-- Distribución + Cartera Actual / Simulador -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-black/[0.05] dark:border-white/[0.08] flex flex-col">
-                    <h3 class="text-sm font-semibold">Distribución de Cartera</h3>
-                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Capital neto por activo</p>
+                    <h3 class="text-sm font-semibold">Distribución por Activo</h3>
+                    <p class="text-xs text-[#6E6E73] dark:text-[#98989D] mb-4">Peso aproximado según compras y ventas</p>
                     <div class="relative h-52 w-full flex items-center justify-center">
                         <canvas id="graficoInversiones"></canvas>
                         <p id="mensajeSinInversiones" class="hidden absolute text-xs text-[#6E6E73] dark:text-[#98989D]">Sin inversiones registradas</p>
                     </div>
                 </div>
+
                 <div class="lg:col-span-2 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
-                    <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between gap-2">
-                        <h3 class="text-sm font-semibold">Historial de Operaciones</h3>
-                        <select id="filtroTipoInv" onchange="renderizarInversiones()" class="px-3 py-1 rounded-full text-xs bg-[#F5F5F7] dark:bg-[#2C2C2E] focus:outline-none">
-                            <option value="todas">Todas</option>
-                            <option value="compra">Compras</option>
-                            <option value="venta">Ventas</option>
-                        </select>
+                    <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-semibold">Cartera Actual y Precio Objetivo</h3>
+                            <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">Simula cuánto ganarías con una subida porcentual</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setInvTargetPct(10)" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#0071E3] hover:text-white transition">+10%</button>
+                            <button type="button" onclick="setInvTargetPct(25)" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#0071E3] hover:text-white transition">+25%</button>
+                            <button type="button" onclick="setInvTargetPct(50)" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#0071E3] hover:text-white transition">+50%</button>
+                            <input type="number" id="invTargetPct" value="10" step="1" oninput="renderizarCarteraActual()" class="w-16 px-2 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]" title="% objetivo">
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs sm:text-sm">
                             <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
                                 <tr>
-                                    <th class="px-4 py-3">Fecha</th>
-                                    <th class="px-4 py-3">Activo</th>
-                                    <th class="px-4 py-3">Tipo</th>
-                                    <th class="px-4 py-3 text-right">Cant.</th>
-                                    <th class="px-4 py-3 text-right">Precio</th>
-                                    <th class="px-4 py-3 text-right">Total</th>
-                                    <th class="px-4 py-3 text-right"></th>
+                                    <th class="px-5 py-3">Activo</th>
+                                    <th class="px-5 py-3 text-right">Títulos</th>
+                                    <th class="px-5 py-3 text-right">Precio Medio</th>
+                                    <th class="px-5 py-3 text-right">Objetivo</th>
+                                    <th class="px-5 py-3 text-right">Beneficio est.</th>
                                 </tr>
                             </thead>
-                            <tbody id="tablaInversiones" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
+                            <tbody id="tablaCarteraActual" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
                         </table>
                     </div>
-                    <div id="invTablaVacia" class="hidden py-8 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
-                        No hay operaciones registradas.
+                    <div id="carteraTablaVacia" class="hidden py-8 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+                        No tienes posiciones abiertas todavía.
                     </div>
+                </div>
+            </div>
+
+            <!-- Historial de Operaciones -->
+            <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
+                <div class="px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold">Historial de Operaciones</h3>
+                    <select id="filtroTipoInv" onchange="renderizarInversiones()" class="px-3.5 py-1.5 rounded-full text-xs bg-[#F5F5F7] dark:bg-[#2C2C2E] focus:outline-none">
+                        <option value="todas">Todas</option>
+                        <option value="compra">Solo Compras</option>
+                        <option value="venta">Solo Ventas</option>
+                    </select>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="border-b border-black/[0.05] dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
+                            <tr>
+                                <th class="px-4 py-3">Fecha</th>
+                                <th class="px-4 py-3">Activo</th>
+                                <th class="px-4 py-3">Tipo</th>
+                                <th class="px-4 py-3 text-right">Cantidad</th>
+                                <th class="px-4 py-3 text-right">Precio</th>
+                                <th class="px-4 py-3 text-right">Total</th>
+                                <th class="px-4 py-3 text-right"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaInversiones" class="divide-y divide-black/[0.04] dark:divide-white/[0.06] tabular-nums"></tbody>
+                    </table>
+                </div>
+                <div id="invTablaVacia" class="hidden py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
+                    No hay operaciones registradas todavía.
                 </div>
             </div>
         </section>
@@ -517,8 +551,12 @@
                         <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Plazo (años)</label>
                         <input type="number" id="icAnios" value="20" min="1" max="50" oninput="calcularInteresCompuesto()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
                     </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Fecha de inicio</label>
+                        <input type="date" id="icFechaInicio" oninput="calcularInteresCompuesto()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
                         <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Capital Final</p>
                         <div id="icFinal" class="text-xl font-semibold text-[#0071E3] tabular-nums mt-1">0,00 €</div>
@@ -530,6 +568,11 @@
                     <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
                         <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Intereses Generados</p>
                         <div id="icIntereses" class="text-xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">0,00 €</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0071E3]/20 border border-[#0071E3]/20">
+                        <p class="text-xs text-[#0071E3] font-medium">Estimado hoy</p>
+                        <div id="icHoyValor" class="text-xl font-semibold text-[#0071E3] tabular-nums mt-1">0,00 €</div>
+                        <p id="icHoySub" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 tabular-nums">Mes 0</p>
                     </div>
                 </div>
                 <div class="relative h-64 w-full">
@@ -572,8 +615,12 @@
                         <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Plazo (años)</label>
                         <input type="number" id="hipPlazo" value="30" min="1" max="40" step="1" oninput="calcularHipoteca()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
                     </div>
+                    <div>
+                        <label class="block text-xs text-[#6E6E73] dark:text-[#98989D] mb-1">Fecha de inicio</label>
+                        <input type="date" id="hipFechaInicio" oninput="calcularHipoteca()" class="w-full px-3.5 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                    </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
                         <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Cuota Mensual</p>
                         <div id="hipCuota" class="text-xl font-semibold text-[#0071E3] tabular-nums mt-1">0,00 €</div>
@@ -582,6 +629,11 @@
                         <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Importe Hipoteca</p>
                         <div id="hipPrincipal" class="text-xl font-semibold tabular-nums mt-1">0,00 €</div>
                         <p id="hipPctFinanciacion" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 tabular-nums">80% financiado</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20">
+                        <p class="text-xs text-rose-600 dark:text-rose-400 font-medium">Capital Pendiente</p>
+                        <div id="hipPendiente" class="text-xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums mt-1">0,00 €</div>
+                        <p id="hipPagadasSub" class="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 tabular-nums">0 cuotas pagadas</p>
                     </div>
                     <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
                         <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Total Intereses</p>
@@ -713,6 +765,7 @@
                     <div>
                         <label class="block text-xs text-[#6E6E73] mb-1">Frecuencia</label>
                         <select id="gfFrecuencia" class="w-full px-3 py-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                            <option value="Puntual">Puntual (no se repite)</option>
                             <option value="Mensual">Mensual</option>
                             <option value="Bimestral">Bimestral</option>
                             <option value="Trimestral">Trimestral</option>
@@ -831,6 +884,7 @@
             document.getElementById('seccionPatrimonio')?.classList.toggle('hidden', !esResumen);
             document.getElementById('seccionKPIs')?.classList.toggle('hidden', !esResumen);
             document.getElementById('seccionGraficos')?.classList.toggle('hidden', !esResumen);
+            document.getElementById('seccionNotasTareas')?.classList.toggle('hidden', !esResumen);
             document.getElementById('seccionGastosFijos')?.classList.toggle('hidden', pestana !== 'gastosFijos');
             document.getElementById('seccionInversiones')?.classList.toggle('hidden', pestana !== 'inversiones');
             document.getElementById('seccionMovimientos')?.classList.toggle('hidden', pestana !== 'movimientos');
@@ -852,6 +906,7 @@
             } else if (pestana === 'inversiones' && typeof renderizarInversiones === 'function') {
                 renderizarInversiones();
             } else if (pestana === 'calculadoras') {
+                if (typeof calcularCF === 'function') calcularCF();
                 if (typeof calcularInteresCompuesto === 'function') calcularInteresCompuesto();
                 if (typeof calcularHipoteca === 'function') calcularHipoteca();
             }
@@ -882,8 +937,9 @@
         let movimientos = [];
         let gastosFijos = [];
         let inversiones = [];
+        let tareas = [];
         let chartMensual = null;
-        let chartCategorias = null;
+        let chartCategoriasGF = null;
         let chartInversiones = null;
         let chartIC = null;
         let modoCF = 'cuando';
@@ -895,8 +951,12 @@
             cuentas: 'valora_cuentas_v1',
             movimientos: 'valora_movimientos_v1',
             gastosFijos: 'valora_gastos_fijos_v1',
-            inversiones: 'valora_inversiones_v1'
+            inversiones: 'valora_inversiones_v1',
+            tareas: 'valora_tareas_v1',
+            notas: 'valora_notas_v1',
+            hipoteca: 'valora_hipoteca_v1'
         };
+        let hipotecaPendienteActual = 0;
 
         function cargarDatos() {
             try {
@@ -904,11 +964,15 @@
                 movimientos = JSON.parse(localStorage.getItem(STORAGE_KEYS.movimientos) || '[]');
                 gastosFijos = JSON.parse(localStorage.getItem(STORAGE_KEYS.gastosFijos) || '[]');
                 inversiones = JSON.parse(localStorage.getItem(STORAGE_KEYS.inversiones) || '[]');
+                tareas = JSON.parse(localStorage.getItem(STORAGE_KEYS.tareas) || '[]');
+                const elNotas = document.getElementById('notasRapidas');
+                if (elNotas) elNotas.value = localStorage.getItem(STORAGE_KEYS.notas) || '';
             } catch (err) {
                 cuentas = [];
                 movimientos = [];
                 gastosFijos = [];
                 inversiones = [];
+                tareas = [];
             }
         }
 
@@ -918,6 +982,7 @@
                 localStorage.setItem(STORAGE_KEYS.movimientos, JSON.stringify(movimientos));
                 localStorage.setItem(STORAGE_KEYS.gastosFijos, JSON.stringify(gastosFijos));
                 localStorage.setItem(STORAGE_KEYS.inversiones, JSON.stringify(inversiones));
+                localStorage.setItem(STORAGE_KEYS.tareas, JSON.stringify(tareas));
             } catch (err) {
                 console.error('Error guardando datos en localStorage:', err);
             }
@@ -965,12 +1030,14 @@
             };
 
             const activosTotal = cuentas.filter(c => c.tipo !== 'Deuda').reduce((s, c) => s + Number(c.saldo || 0), 0);
-            const deudasTotal = cuentas.filter(c => c.tipo === 'Deuda').reduce((s, c) => s + Math.abs(Number(c.saldo || 0)), 0);
-            const netoTotal = activosTotal - deudasTotal;
+            const deudasCuentasTotal = cuentas.filter(c => c.tipo === 'Deuda').reduce((s, c) => s + Math.abs(Number(c.saldo || 0)), 0);
+            const deudasTotal = deudasCuentasTotal + hipotecaPendienteActual;
+            const netoTotal = activosTotal - deudasCuentasTotal;
 
             const activosMio = cuentas.filter(c => c.tipo !== 'Deuda').reduce((s, c) => s + Number(c.saldo || 0) * (getPct(c) / 100), 0);
-            const deudasMio = cuentas.filter(c => c.tipo === 'Deuda').reduce((s, c) => s + Math.abs(Number(c.saldo || 0)) * (getPct(c) / 100), 0);
-            const netoMio = activosMio - deudasMio;
+            const deudasCuentasMio = cuentas.filter(c => c.tipo === 'Deuda').reduce((s, c) => s + Math.abs(Number(c.saldo || 0)) * (getPct(c) / 100), 0);
+            const deudasMio = deudasCuentasMio + hipotecaPendienteActual;
+            const netoMio = activosMio - deudasCuentasMio;
 
             const esMio = vistaPatrimonio === 'mio';
             document.getElementById('totalActivos').textContent = fmtEUR(esMio ? activosMio : activosTotal);
@@ -991,12 +1058,12 @@
 
             const grid = document.getElementById('gridCuentasResumen');
             if (!grid) return;
-            grid.innerHTML = cuentas.map(c => {
+            const htmlCuentas = cuentas.map(c => {
                 const pct = getPct(c);
                 const saldoNum = Number(c.saldo || 0);
                 const miParte = saldoNum * (pct / 100);
                 return `
-                <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl p-4 border border-black/[0.05] dark:border-white/[0.08] flex flex-col justify-between gap-2">
+                <div class="min-w-[230px] sm:min-w-0 shrink-0 snap-start bg-white dark:bg-[#1C1C1E] rounded-3xl p-4 border border-black/[0.05] dark:border-white/[0.08] flex flex-col justify-between gap-2">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color || '#0071E3'}"></span>
@@ -1022,6 +1089,25 @@
                 </div>
             `;
             }).join('');
+
+            const htmlHipoteca = hipotecaPendienteActual > 0 ? `
+                <div class="min-w-[230px] sm:min-w-0 shrink-0 snap-start bg-white dark:bg-[#1C1C1E] rounded-3xl p-4 border border-rose-500/20 flex flex-col justify-between gap-2 cursor-pointer" onclick="cambiarPestana('calculadoras')" title="Ver en Calculadora de Hipoteca">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-rose-500"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold truncate">Hipoteca</p>
+                                <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D] truncate">Deuda pendiente</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-lg font-semibold tabular-nums text-rose-600 dark:text-rose-400">-${fmtEUR(hipotecaPendienteActual)}</p>
+                    </div>
+                </div>
+            ` : '';
+
+            grid.innerHTML = htmlCuentas + htmlHipoteca;
         }
 
         function abrirModalCuenta() {
@@ -1175,9 +1261,14 @@
             });
 
             let totalMensual = 0;
+            let puntualesCount = 0;
             ordenados.forEach(g => {
-                const div = GF_MESES_DIVISOR[g.frecuencia] || 1;
-                totalMensual += Number(g.importe || 0) / div;
+                if (g.frecuencia === 'Puntual') {
+                    puntualesCount++;
+                } else {
+                    const div = GF_MESES_DIVISOR[g.frecuencia] || 1;
+                    totalMensual += Number(g.importe || 0) / div;
+                }
             });
 
             const elMedio = document.getElementById('gfMedioMensual');
@@ -1185,23 +1276,16 @@
             const elAnual = document.getElementById('gfTotalAnual');
             if (elAnual) elAnual.textContent = fmtEUR(totalMensual * 12);
             const elCount = document.getElementById('gfCount');
-            if (elCount) elCount.textContent = `${ordenados.length} ${ordenados.length === 1 ? 'gasto registrado' : 'gastos registrados'}`;
-
-            const proximo = ordenados.find(g => (g.proximoCobro || '') >= hoy) || ordenados[0];
-            const elProxNombre = document.getElementById('gfProximoNombre');
-            const elProxFecha = document.getElementById('gfProximoFecha');
-            if (proximo) {
-                if (elProxNombre) elProxNombre.textContent = proximo.concepto;
-                if (elProxFecha) elProxFecha.textContent = `${fmtFecha(proximo.proximoCobro)} · ${fmtEUR(proximo.importe)}`;
-            } else {
-                if (elProxNombre) elProxNombre.textContent = '—';
-                if (elProxFecha) elProxFecha.textContent = 'Sin cobros pendientes';
+            if (elCount) {
+                const base = `${ordenados.length} ${ordenados.length === 1 ? 'gasto registrado' : 'gastos registrados'}`;
+                elCount.textContent = puntualesCount > 0 ? `${base} (${puntualesCount} puntual${puntualesCount > 1 ? 'es' : ''})` : base;
             }
 
             if (vacia) vacia.classList.toggle('hidden', ordenados.length > 0);
             tbody.innerHTML = ordenados.map((g, idx) => {
+                const esPuntual = g.frecuencia === 'Puntual';
                 const div = GF_MESES_DIVISOR[g.frecuencia] || 1;
-                const equivMes = Number(g.importe || 0) / div;
+                const equivMes = esPuntual ? null : Number(g.importe || 0) / div;
                 const esProximo = idx === 0 && (g.proximoCobro || '') >= hoy;
                 return `
                     <tr>
@@ -1211,12 +1295,14 @@
                                 ${esProximo ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0071E3]/10 text-[#0071E3]">Próximo</span>' : ''}
                             </div>
                         </td>
-                        <td class="px-5 py-3 text-xs text-[#6E6E73] dark:text-[#98989D]">${g.frecuencia || 'Mensual'}</td>
+                        <td class="px-5 py-3 text-xs text-[#6E6E73] dark:text-[#98989D]">
+                            ${esPuntual ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400">Puntual</span>' : (g.frecuencia || 'Mensual')}
+                        </td>
                         <td class="px-5 py-3 text-xs">${fmtFecha(g.proximoCobro)}</td>
                         <td class="px-5 py-3 text-right font-semibold">${fmtEUR(g.importe)}</td>
-                        <td class="px-5 py-3 text-right text-[#6E6E73] dark:text-[#98989D]">${fmtEUR(equivMes)}</td>
+                        <td class="px-5 py-3 text-right text-[#6E6E73] dark:text-[#98989D]">${esPuntual ? '—' : fmtEUR(equivMes)}</td>
                         <td class="px-5 py-3 text-right whitespace-nowrap">
-                            <button onclick="editarGastoFijo(${g.id})" class="text-[#6E6E73] hover:text-[#0071E3] p-1 transition" title="Editar gasto fijo">
+                            <button onclick="editarGastoFijo(${g.id})" class="text-[#6E6E73] hover:text-[#0071E3] p-1 transition" title="Editar gasto">
                                 <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
                             </button>
                             <button onclick="borrarGastoFijo(${g.id})" class="text-[#6E6E73] hover:text-rose-500 text-base leading-none px-1 transition" title="Eliminar">&times;</button>
@@ -1224,196 +1310,43 @@
                     </tr>
                 `;
             }).join('');
-        }
 
-        // MOVIMIENTOS (INGRESOS Y GASTOS)
-        function setTipoMov(tipo) {
-            const input = document.getElementById('movTipo');
-            const btnG = document.getElementById('btnTipoGasto');
-            const btnI = document.getElementById('btnTipoIngreso');
-            if (input) input.value = tipo;
-            if (btnG) {
-                btnG.className = tipo === 'gasto'
-                    ? 'py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2C2C2E] shadow-sm transition'
-                    : 'py-1.5 rounded-full text-xs font-medium text-[#6E6E73] transition';
-            }
-            if (btnI) {
-                btnI.className = tipo === 'ingreso'
-                    ? 'py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2C2C2E] shadow-sm transition'
-                    : 'py-1.5 rounded-full text-xs font-medium text-[#6E6E73] transition';
-            }
-        }
-        function abrirModalMovimiento() {
-            document.getElementById('tituloModalMov').textContent = 'Nuevo movimiento';
-            document.getElementById('movId').value = '';
-            setTipoMov('gasto');
-            document.getElementById('movMonto').value = '';
-            document.getElementById('movConcepto').value = '';
-            document.getElementById('movFecha').value = new Date().toISOString().slice(0, 10);
-            const modal = document.getElementById('modalMovimiento');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        function editarMovimiento(id) {
-            const m = movimientos.find(x => x.id === id);
-            if (!m) return;
-            document.getElementById('tituloModalMov').textContent = 'Editar movimiento';
-            document.getElementById('movId').value = m.id;
-            setTipoMov(m.tipo || 'gasto');
-            document.getElementById('movMonto').value = m.monto ?? '';
-            document.getElementById('movConcepto').value = m.concepto || '';
-            document.getElementById('movCategoria').value = m.categoria || 'Otros';
-            document.getElementById('movFecha').value = m.fecha || new Date().toISOString().slice(0, 10);
-            const modal = document.getElementById('modalMovimiento');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        function cerrarModalMovimiento() {
-            const modal = document.getElementById('modalMovimiento');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-        function guardarMovimiento(e) {
-            e.preventDefault();
-            const idStr = document.getElementById('movId').value;
-            const datos = {
-                tipo: document.getElementById('movTipo').value || 'gasto',
-                monto: Number(document.getElementById('movMonto').value) || 0,
-                concepto: document.getElementById('movConcepto').value.trim(),
-                categoria: document.getElementById('movCategoria').value || 'Otros',
-                fecha: document.getElementById('movFecha').value
-            };
-            if (idStr) {
-                const idx = movimientos.findIndex(m => String(m.id) === String(idStr));
-                if (idx !== -1) movimientos[idx] = { ...movimientos[idx], ...datos };
-                mostrarToast('Movimiento actualizado');
-            } else {
-                movimientos.push({ id: Date.now(), ...datos });
-                mostrarToast('Movimiento guardado');
-            }
-            guardarTodo();
-            cerrarModalMovimiento();
-            renderizarTodo();
-        }
-        function borrarMovimiento(id) {
-            movimientos = movimientos.filter(m => m.id !== id);
-            guardarTodo();
-            renderizarTodo();
-            mostrarToast('Movimiento eliminado');
-        }
-        function renderizarMovimientos() {
-            const tbody = document.getElementById('tablaMovimientos');
-            const vacia = document.getElementById('movTablaVacia');
-            if (!tbody) return;
-            const buscar = (document.getElementById('buscarMov')?.value || '').toLowerCase().trim();
-            const filtroTipo = document.getElementById('filtroTipoMov')?.value || 'todos';
-            const lista = [...movimientos]
-                .filter(m => (filtroTipo === 'todos' || m.tipo === filtroTipo))
-                .filter(m => !buscar || (m.concepto || '').toLowerCase().includes(buscar) || (m.categoria || '').toLowerCase().includes(buscar))
-                .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-            if (vacia) vacia.classList.toggle('hidden', lista.length > 0);
-            tbody.innerHTML = lista.map(m => `
-                <tr>
-                    <td class="px-5 py-3 text-xs text-[#6E6E73] dark:text-[#98989D]">${fmtFecha(m.fecha)}</td>
-                    <td class="px-5 py-3 font-medium">${m.concepto}</td>
-                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] bg-black/[0.05] dark:bg-white/[0.08]">${m.categoria || 'Otros'}</span></td>
-                    <td class="px-5 py-3 text-right font-semibold ${m.tipo === 'ingreso' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${m.tipo === 'ingreso' ? '+' : '-'}${fmtEUR(m.monto)}</td>
-                    <td class="px-5 py-3 text-right whitespace-nowrap">
-                        <button onclick="editarMovimiento(${m.id})" class="text-[#6E6E73] hover:text-[#0071E3] p-1 transition" title="Editar">
-                            <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
-                        </button>
-                        <button onclick="borrarMovimiento(${m.id})" class="text-[#6E6E73] hover:text-rose-500 text-base leading-none px-1 transition" title="Eliminar">&times;</button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-        function renderizarTodo() {
-            renderizarPatrimonio();
-            renderizarKPIs();
-            renderizarMovimientos();
-        }
-
-        // KPIs Y GRÁFICOS (RESUMEN)
-        function renderizarKPIs() {
-            const filtro = document.getElementById('filtroMes')?.value || 'todos';
-            const filtrados = filtro === 'todos'
-                ? movimientos
-                : movimientos.filter(m => (m.fecha || '').startsWith(filtro));
-
-            const ing = filtrados.filter(m => m.tipo === 'ingreso');
-            const gas = filtrados.filter(m => m.tipo === 'gasto');
-            const totalIng = ing.reduce((s, m) => s + Number(m.monto || 0), 0);
-            const totalGas = gas.reduce((s, m) => s + Number(m.monto || 0), 0);
-            const balance = totalIng - totalGas;
-            const tasa = totalIng > 0 ? Math.max(0, Math.round((balance / totalIng) * 100)) : 0;
-
-            const elBal = document.getElementById('kpiBalance');
-            if (elBal) elBal.textContent = fmtEUR(balance);
-            const elIng = document.getElementById('kpiIngresos');
-            if (elIng) elIng.textContent = fmtEUR(totalIng);
-            const elIngC = document.getElementById('kpiIngresosCount');
-            if (elIngC) elIngC.textContent = `${ing.length} registros`;
-            const elGas = document.getElementById('kpiGastos');
-            if (elGas) elGas.textContent = fmtEUR(totalGas);
-            const elGasC = document.getElementById('kpiGastosCount');
-            if (elGasC) elGasC.textContent = `${gas.length} registros`;
-            const elTasa = document.getElementById('kpiTasaAhorro');
-            if (elTasa) elTasa.textContent = `${tasa}%`;
-            const elBarra = document.getElementById('kpiBarraAhorro');
-            if (elBarra) elBarra.style.width = `${Math.min(100, tasa)}%`;
-
-            // Gráfico comparativo: mes anterior vs. mes actual
+            // Gráfico de gastos planificados por categoría
             if (window.Chart) {
-                const ctxMensual = document.getElementById('graficoMensual');
-                if (ctxMensual) {
-                    const hoy = new Date();
-                    const dActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-                    const dAnterior = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
-                    const keyActual = `${dActual.getFullYear()}-${String(dActual.getMonth() + 1).padStart(2, '0')}`;
-                    const keyAnterior = `${dAnterior.getFullYear()}-${String(dAnterior.getMonth() + 1).padStart(2, '0')}`;
-                    const mesesEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-
-                    const ingAnterior = movimientos.filter(m => m.tipo === 'ingreso' && (m.fecha || '').startsWith(keyAnterior)).reduce((s, m) => s + Number(m.monto || 0), 0);
-                    const gasAnterior = movimientos.filter(m => m.tipo === 'gasto' && (m.fecha || '').startsWith(keyAnterior)).reduce((s, m) => s + Number(m.monto || 0), 0);
-                    const ingActual = movimientos.filter(m => m.tipo === 'ingreso' && (m.fecha || '').startsWith(keyActual)).reduce((s, m) => s + Number(m.monto || 0), 0);
-                    const gasActual = movimientos.filter(m => m.tipo === 'gasto' && (m.fecha || '').startsWith(keyActual)).reduce((s, m) => s + Number(m.monto || 0), 0);
-
-                    if (chartMensual) chartMensual.destroy();
-                    chartMensual = new Chart(ctxMensual, {
-                        type: 'bar',
-                        data: {
-                            labels: [mesesEs[dAnterior.getMonth()], mesesEs[dActual.getMonth()]],
-                            datasets: [
-                                { label: 'Ingresos', data: [ingAnterior, ingActual], backgroundColor: '#10b981', borderRadius: 8 },
-                                { label: 'Gastos', data: [gasAnterior, gasActual], backgroundColor: '#f43f5e', borderRadius: 8 }
-                            ]
-                        },
-                        options: { responsive: true, maintainAspectRatio: false }
-                    });
-                }
-
-                // Gráfico de gastos por categoría
-                const ctxCat = document.getElementById('graficoCategorias');
-                const msgSinGastos = document.getElementById('mensajeSinGastos');
-                if (ctxCat) {
+                const ctxCatGF = document.getElementById('graficoCategoriasGF');
+                const msgSinGF = document.getElementById('mensajeSinGastosGF');
+                const leyendaGF = document.getElementById('leyendaCategoriasGF');
+                if (ctxCatGF) {
                     const porCat = {};
-                    gas.forEach(m => {
-                        const cat = m.categoria || 'Otros';
-                        porCat[cat] = (porCat[cat] || 0) + Number(m.monto || 0);
+                    ordenados.forEach(g => {
+                        const cat = g.categoria || 'Otros';
+                        porCat[cat] = (porCat[cat] || 0) + Number(g.importe || 0);
                     });
                     const catLabels = Object.keys(porCat);
                     const catValores = Object.values(porCat);
-                    if (msgSinGastos) msgSinGastos.classList.toggle('hidden', catLabels.length > 0);
-                    if (chartCategorias) chartCategorias.destroy();
+                    const colores = ['#0071E3', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#8b5cf6', '#06b6d4', '#f43f5e'];
+                    if (msgSinGF) msgSinGF.classList.toggle('hidden', catLabels.length > 0);
+                    if (chartCategoriasGF) chartCategoriasGF.destroy();
                     if (catLabels.length > 0) {
-                        chartCategorias = new Chart(ctxCat, {
+                        chartCategoriasGF = new Chart(ctxCatGF, {
                             type: 'doughnut',
                             data: {
                                 labels: catLabels,
-                                datasets: [{ data: catValores, backgroundColor: ['#0071E3', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#8b5cf6', '#06b6d4'] }]
+                                datasets: [{ data: catValores, backgroundColor: colores }]
                             },
-                            options: { responsive: true, maintainAspectRatio: false }
+                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
                         });
+                    }
+                    if (leyendaGF) {
+                        leyendaGF.innerHTML = catLabels.map((lbl, i) => `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1.5 truncate">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colores[i % colores.length]}"></span>
+                                    <span class="truncate">${lbl}</span>
+                                </span>
+                                <span class="font-medium tabular-nums">${fmtEUR(catValores[i])}</span>
+                            </div>
+                        `).join('');
                     }
                 }
             }
@@ -1579,103 +1512,93 @@
             guardarTodo();
             cerrarModalInversion();
             renderizarInversiones();
-            mostrarToast('Operación registrada');
+            mostrarToast('Operación guardada');
         }
         function borrarInversion(id) {
             inversiones = inversiones.filter(i => i.id !== id);
             guardarTodo();
             renderizarInversiones();
+            mostrarToast('Operación eliminada');
+        }
+        function renderizarTodo() {
+            renderizarPatrimonio();
+            renderizarKPIs();
+            renderizarMovimientos();
+            renderizarTareas();
         }
 
-        // CALCULADORA FINANCIERA (3 MODOS)
-        function cambiarModoCF(modo) {
-            modoCF = modo;
-            document.querySelectorAll('[data-cf-modo]').forEach(b => {
-                const act = b.getAttribute('data-cf-modo') === modo;
-                b.className = act
-                    ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#0071E3] text-white transition'
-                    : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white transition';
-            });
-            document.getElementById('cfCampoObjetivo').classList.toggle('hidden', modo === 'cuanto');
-            document.getElementById('cfCampoAhorro').classList.toggle('hidden', modo === 'ahorrar');
-            document.getElementById('cfCampoAnios').classList.toggle('hidden', modo === 'cuando');
-            calcularCF();
-        }
-        function cargarEjemploCF() {
-            const p = cuentas.filter(c => c.tipo !== 'Deuda').reduce((s, c) => s + Number(c.saldo || 0), 0);
-            document.getElementById('cfPatrimonio').value = p > 0 ? p : 25000;
-            document.getElementById('cfObjetivo').value = 300000;
-            document.getElementById('cfAhorro').value = 500;
-            document.getElementById('cfAnios').value = 15;
-            document.getElementById('cfRentabilidad').value = 7;
-            calcularCF();
-        }
-        function calcularCF() {
-            const p = Number(document.getElementById('cfPatrimonio').value) || 0;
-            const obj = Number(document.getElementById('cfObjetivo').value) || 0;
-            const pm = Number(document.getElementById('cfAhorro').value) || 0;
-            const anios = Number(document.getElementById('cfAnios').value) || 0;
-            const r = (Number(document.getElementById('cfRentabilidad').value) || 0) / 100 / 12;
-            const box = document.getElementById('cfResultado');
-            if (!box) return;
+        // KPIs MENSUALES Y GRÁFICO INGRESOS VS GASTOS
+        function renderizarKPIs() {
+            const selectMes = document.getElementById('filtroMes');
+            const mesesEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            const hoy = new Date();
+            const mesActualKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
 
-            if (modoCF === 'cuando') {
-                if (obj <= 0 || pm <= 0) { box.textContent = 'Indica un objetivo (€) y un ahorro mensual para ver cuánto tardarías en alcanzarlo.'; return; }
-                let saldo = p, meses = 0;
-                while (saldo < obj && meses < 1200) { saldo = saldo * (1 + r) + pm; meses++; }
-                box.innerHTML = meses >= 1200 ? 'Con estos datos supera los 100 años.' : `Alcanzarías <strong>${fmtEUR(obj)}</strong> en aprox. <strong>${Math.floor(meses / 12)} años y ${meses % 12} meses</strong>.`;
-            } else if (modoCF === 'cuanto') {
-                if (anios <= 0) { box.textContent = 'Indica un horizonte en años.'; return; }
-                let saldo = p;
-                for (let i = 0; i < anios * 12; i++) saldo = saldo * (1 + r) + pm;
-                box.innerHTML = `En <strong>${anios} años</strong> tendrías aprox. <strong class="text-[#0071E3]">${fmtEUR(saldo)}</strong>.`;
-            } else {
-                if (obj <= 0 || anios <= 0) { box.textContent = 'Indica un objetivo (€) y un horizonte en años.'; return; }
-                const n = anios * 12;
-                const fvP = p * Math.pow(1 + r, n);
-                const req = r > 0 ? (obj - fvP) * r / (Math.pow(1 + r, n) - 1) : (obj - p) / n;
-                box.innerHTML = req <= 0 ? '¡Ya alcanzarías el objetivo sin aportar más!' : `Necesitarías ahorrar aprox. <strong class="text-[#0071E3]">${fmtEUR(req)} / mes</strong>.`;
+            if (selectMes && selectMes.options.length === 0) {
+                const keys = new Set([mesActualKey]);
+                movimientos.forEach(m => {
+                    if (m.fecha && m.fecha.length >= 7) keys.add(m.fecha.slice(0, 7));
+                });
+                const ordenados = [...keys].sort().reverse();
+                selectMes.innerHTML = `<option value="todos">Todo el historial</option>` + ordenados.map(k => {
+                    const [y, mo] = k.split('-');
+                    return `<option value="${k}">${mesesEs[Number(mo) - 1] || mo} ${y}</option>`;
+                }).join('');
+                selectMes.value = mesActualKey;
             }
-        }
 
-        // INTERÉS COMPUESTO
-        function calcularInteresCompuesto() {
-            const c0 = Number(document.getElementById('icInicial')?.value) || 0;
-            const pm = Number(document.getElementById('icAportacion')?.value) || 0;
-            const r = (Number(document.getElementById('icTasa')?.value) || 0) / 100;
-            const anios = Math.max(1, Number(document.getElementById('icAnios')?.value) || 1);
+            const periodo = selectMes?.value || 'todos';
+            const filtrados = periodo === 'todos'
+                ? movimientos
+                : movimientos.filter(m => (m.fecha || '').startsWith(periodo));
 
-            const labels = [], serieTotal = [], serieAport = [];
-            let saldo = c0, aportado = c0;
-            for (let a = 0; a <= anios; a++) {
-                labels.push(`Año ${a}`);
-                serieTotal.push(Math.round(saldo));
-                serieAport.push(Math.round(aportado));
-                for (let m = 0; m < 12; m++) {
-                    saldo = saldo * (1 + r / 12) + pm;
-                    aportado += pm;
-                }
-            }
-            const finalVal = serieTotal[serieTotal.length - 1];
-            const aportVal = serieAport[serieAport.length - 1];
-            const elF = document.getElementById('icFinal');
-            if (elF) elF.textContent = fmtEUR(finalVal);
-            const elA = document.getElementById('icAportado');
-            if (elA) elA.textContent = fmtEUR(aportVal);
-            const elI = document.getElementById('icIntereses');
-            if (elI) elI.textContent = fmtEUR(finalVal - aportVal);
+            const ingresosList = filtrados.filter(m => m.tipo === 'ingreso');
+            const gastosList = filtrados.filter(m => m.tipo === 'gasto');
+            const totalIng = ingresosList.reduce((s, m) => s + Number(m.monto || 0), 0);
+            const totalGas = gastosList.reduce((s, m) => s + Number(m.monto || 0), 0);
+            const balance = totalIng - totalGas;
+            const tasa = totalIng > 0 ? Math.max(0, Math.round((balance / totalIng) * 100)) : 0;
+
+            const elBal = document.getElementById('kpiBalance');
+            if (elBal) elBal.textContent = fmtEUR(balance);
+            const elIng = document.getElementById('kpiIngresos');
+            if (elIng) elIng.textContent = fmtEUR(totalIng);
+            const elIngC = document.getElementById('kpiIngresosCount');
+            if (elIngC) elIngC.textContent = `${ingresosList.length} ${ingresosList.length === 1 ? 'registro' : 'registros'}`;
+            const elGas = document.getElementById('kpiGastos');
+            if (elGas) elGas.textContent = fmtEUR(totalGas);
+            const elGasC = document.getElementById('kpiGastosCount');
+            if (elGasC) elGasC.textContent = `${gastosList.length} ${gastosList.length === 1 ? 'registro' : 'registros'}`;
+            const elTasa = document.getElementById('kpiTasaAhorro');
+            if (elTasa) elTasa.textContent = `${tasa}%`;
+            const elBarra = document.getElementById('kpiBarraAhorro');
+            if (elBarra) elBarra.style.width = `${Math.min(100, tasa)}%`;
 
             if (window.Chart) {
-                const ctx = document.getElementById('graficoInteresCompuesto');
-                if (ctx) {
-                    if (chartIC) chartIC.destroy();
-                    chartIC = new Chart(ctx, {
-                        type: 'line',
+                const ctxMensual = document.getElementById('graficoMensual');
+                if (ctxMensual) {
+                    const dActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                    const dAnterior = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+                    const keyActual = `${dActual.getFullYear()}-${String(dActual.getMonth() + 1).padStart(2, '0')}`;
+                    const keyAnterior = `${dAnterior.getFullYear()}-${String(dAnterior.getMonth() + 1).padStart(2, '0')}`;
+
+                    const sumBy = (k, tipo) => movimientos
+                        .filter(m => m.tipo === tipo && (m.fecha || '').startsWith(k))
+                        .reduce((s, m) => s + Number(m.monto || 0), 0);
+
+                    const ingActual = sumBy(keyActual, 'ingreso');
+                    const gasActual = sumBy(keyActual, 'gasto');
+                    const ingAnterior = sumBy(keyAnterior, 'ingreso');
+                    const gasAnterior = sumBy(keyAnterior, 'gasto');
+
+                    if (chartMensual) chartMensual.destroy();
+                    chartMensual = new Chart(ctxMensual, {
+                        type: 'bar',
                         data: {
-                            labels,
+                            labels: [mesesEs[dAnterior.getMonth()], mesesEs[dActual.getMonth()]],
                             datasets: [
-                                { label: 'Capital Final', data: serieTotal, borderColor: '#0071E3', backgroundColor: 'rgba(0,113,227,0.1)', fill: true, tension: 0.3 },
-                                { label: 'Total Aportado', data: serieAport, borderColor: '#98989D', borderDash: [4, 4], fill: false, tension: 0.3 }
+                                { label: 'Ingresos', data: [ingAnterior, ingActual], backgroundColor: '#10b981', borderRadius: 8 },
+                                { label: 'Gastos', data: [gasAnterior, gasActual], backgroundColor: '#f43f5e', borderRadius: 8 }
                             ]
                         },
                         options: { responsive: true, maintainAspectRatio: false }
@@ -1684,7 +1607,156 @@
             }
         }
 
-        // CALCULADORA DE HIPOTECA
+        // CALCULADORA FINANCIERA
+        function cambiarModoCF(modo) {
+            modoCF = modo;
+            document.querySelectorAll('[data-cf-modo]').forEach(btn => {
+                const activo = btn.getAttribute('data-cf-modo') === modo;
+                btn.className = activo
+                    ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#0071E3] text-white transition'
+                    : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-white transition';
+            });
+            document.getElementById('cfCampoObjetivo')?.classList.toggle('hidden', modo === 'cuanto');
+            document.getElementById('cfCampoAhorro')?.classList.toggle('hidden', modo === 'ahorrar');
+            document.getElementById('cfCampoAnios')?.classList.toggle('hidden', modo === 'cuando');
+            calcularCF();
+        }
+
+        function cargarEjemploCF() {
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            set('cfPatrimonio', 15000);
+            set('cfObjetivo', 250000);
+            set('cfAhorro', 500);
+            set('cfAnios', 15);
+            set('cfRentabilidad', 7);
+            calcularCF();
+        }
+
+        function calcularCF() {
+            const p0 = Math.max(0, Number(document.getElementById('cfPatrimonio')?.value) || 0);
+            const obj = Math.max(0, Number(document.getElementById('cfObjetivo')?.value) || 0);
+            const pmt = Math.max(0, Number(document.getElementById('cfAhorro')?.value) || 0);
+            const anios = Math.max(1, Number(document.getElementById('cfAnios')?.value) || 1);
+            const r = Math.max(0, Number(document.getElementById('cfRentabilidad')?.value) || 0) / 100 / 12;
+            const out = document.getElementById('cfResultado');
+            if (!out) return;
+
+            if (modoCF === 'cuando') {
+                let saldo = p0, meses = 0;
+                while (saldo < obj && meses < 1200) {
+                    saldo = saldo * (1 + r) + pmt;
+                    meses++;
+                }
+                if (meses >= 1200) {
+                    out.innerHTML = 'Con estos datos tardarías más de 100 años en alcanzar el objetivo.';
+                } else {
+                    const y = Math.floor(meses / 12), m = meses % 12;
+                    out.innerHTML = `Alcanzarás <strong>${fmtEUR(obj)}</strong> en <strong>${y} años y ${m} meses</strong>.`;
+                }
+            } else if (modoCF === 'cuanto') {
+                const n = anios * 12;
+                let saldo = p0;
+                for (let i = 0; i < n; i++) saldo = saldo * (1 + r) + pmt;
+                out.innerHTML = `En <strong>${anios} años</strong> tendrás aproximadamente <strong>${fmtEUR(saldo)}</strong>.`;
+            } else {
+                const n = anios * 12;
+                const fvP0 = p0 * Math.pow(1 + r, n);
+                const necesario = Math.max(0, obj - fvP0);
+                const cuota = r > 0 ? necesario * r / (Math.pow(1 + r, n) - 1) : necesario / n;
+                out.innerHTML = `Necesitas ahorrar <strong>${fmtEUR(cuota)} / mes</strong> durante ${anios} años para llegar a <strong>${fmtEUR(obj)}</strong>.`;
+            }
+        }
+
+        function borrarMovimiento(id) {
+            movimientos = movimientos.filter(m => m.id !== id);
+            guardarTodo();
+            renderizarTodo();
+            mostrarToast('Movimiento eliminado');
+        }
+
+        // MOVIMIENTOS
+        function renderizarMovimientos() {
+            const tbody = document.getElementById('tablaMovimientos');
+            const vacia = document.getElementById('movTablaVacia');
+            if (!tbody) return;
+            const q = (document.getElementById('buscarMov')?.value || '').trim().toLowerCase();
+            const tipo = document.getElementById('filtroTipoMov')?.value || 'todos';
+            const lista = [...movimientos]
+                .filter(m => tipo === 'todos' || m.tipo === tipo)
+                .filter(m => !q || (m.concepto || '').toLowerCase().includes(q) || (m.categoria || '').toLowerCase().includes(q))
+                .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+            if (vacia) vacia.classList.toggle('hidden', lista.length > 0);
+            tbody.innerHTML = lista.map(m => `
+                <tr>
+                    <td class="px-5 py-3 text-xs text-[#6E6E73] dark:text-[#98989D]">${fmtFecha(m.fecha)}</td>
+                    <td class="px-5 py-3 font-medium">${m.concepto || ''}</td>
+                    <td class="px-5 py-3 text-xs"><span class="px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08]">${m.categoria || 'Otros'}</span></td>
+                    <td class="px-5 py-3 text-right font-semibold ${m.tipo === 'ingreso' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${m.tipo === 'ingreso' ? '+' : '-'}${fmtEUR(m.monto)}</td>
+                    <td class="px-5 py-3 text-right">
+                        <button onclick="borrarMovimiento(${m.id})" class="text-[#6E6E73] hover:text-rose-500 text-base leading-none px-1 transition" title="Eliminar">&times;</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // NOTAS Y TAREAS PENDIENTES
+        function renderizarTareas() {
+            const ul = document.getElementById('listaTareas');
+            const vacia = document.getElementById('tareasVacias');
+            const count = document.getElementById('tareasPendientesCount');
+            if (!ul) return;
+            const pendientes = tareas.filter(t => !t.hecha).length;
+            if (count) count.textContent = pendientes;
+            if (vacia) vacia.classList.toggle('hidden', tareas.length > 0);
+            ul.innerHTML = tareas.map(t => `
+                <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
+                    <button type="button" onclick="toggleTarea(${t.id})" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                        <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${t.hecha ? 'bg-[#0071E3] border-[#0071E3] text-white' : 'border-[#6E6E73]/50'}">
+                            ${t.hecha ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </span>
+                        <span class="text-xs sm:text-sm truncate ${t.hecha ? 'line-through text-[#6E6E73] dark:text-[#98989D]' : ''}">${t.texto}</span>
+                    </button>
+                    <button type="button" onclick="borrarTarea(${t.id})" class="text-[#6E6E73] hover:text-rose-500 text-base leading-none px-1 transition" title="Eliminar">&times;</button>
+                </li>
+            `).join('');
+        }
+
+        function agregarTarea(e) {
+            e.preventDefault();
+            const input = document.getElementById('nuevaTareaInput');
+            const texto = (input?.value || '').trim();
+            if (!texto) return;
+            tareas.unshift({ id: Date.now(), texto, hecha: false });
+            input.value = '';
+            guardarTodo();
+            renderizarTareas();
+        }
+
+        function toggleTarea(id) {
+            const t = tareas.find(x => x.id === id);
+            if (!t) return;
+            t.hecha = !t.hecha;
+            guardarTodo();
+            renderizarTareas();
+        }
+
+        function borrarTarea(id) {
+            tareas = tareas.filter(x => x.id !== id);
+            guardarTodo();
+            renderizarTareas();
+        }
+
+        function guardarNotasRapidas() {
+            const val = document.getElementById('notasRapidas')?.value || '';
+            try { localStorage.setItem(STORAGE_KEYS.notas, val); } catch (err) {}
+            const est = document.getElementById('notasEstado');
+            if (est) {
+                est.textContent = 'Guardado';
+                clearTimeout(window.__notasTimer);
+                window.__notasTimer = setTimeout(() => { est.textContent = ''; }, 1500);
+            }
+        }
+
         let hipEntradaModo = 'eur';
 
         function setHipEntradaModo(modo) {
@@ -1730,6 +1802,7 @@
             const entradaRaw = Math.max(0, Number(document.getElementById('hipEntrada')?.value) || 0);
             const tin = Math.max(0, Number(document.getElementById('hipTin')?.value) || 0);
             const anios = Math.max(1, Number(document.getElementById('hipPlazo')?.value) || 1);
+            const fechaStr = document.getElementById('hipFechaInicio')?.value || '';
 
             const entradaEur = hipEntradaModo === 'pct'
                 ? (precio * Math.min(100, entradaRaw)) / 100
@@ -1757,6 +1830,25 @@
                 }
             }
 
+            // Calcular capital pendiente según la fecha de inicio
+            let cuotasPagadas = 0;
+            let capitalPendiente = principal;
+            if (fechaStr && principal > 0) {
+                const hoy = new Date();
+                const inicio = new Date(fechaStr + 'T00:00:00');
+                const diffMeses = (hoy.getFullYear() - inicio.getFullYear()) * 12 + (hoy.getMonth() - inicio.getMonth());
+                cuotasPagadas = Math.max(0, Math.min(n, diffMeses));
+                if (cuotasPagadas >= n) {
+                    capitalPendiente = 0;
+                } else if (r > 0) {
+                    const factorN = Math.pow(1 + r, n);
+                    const factorP = Math.pow(1 + r, cuotasPagadas);
+                    capitalPendiente = principal * (factorN - factorP) / (factorN - 1);
+                } else {
+                    capitalPendiente = principal * (1 - cuotasPagadas / n);
+                }
+            }
+
             const totalPagado = cuota * n;
             const totalIntereses = Math.max(0, totalPagado - principal);
             const pctFinanciado = precio > 0 ? Math.round((principal / precio) * 100) : 0;
@@ -1767,10 +1859,22 @@
             if (elPrincipal) elPrincipal.textContent = fmtEUR(principal);
             const elPct = document.getElementById('hipPctFinanciacion');
             if (elPct) elPct.textContent = `${pctFinanciado}% financiado`;
+            const elPend = document.getElementById('hipPendiente');
+            if (elPend) elPend.textContent = fmtEUR(capitalPendiente);
+            const elPagSub = document.getElementById('hipPagadasSub');
+            if (elPagSub) elPagSub.textContent = `${cuotasPagadas} de ${n} cuotas pagadas`;
             const elIntereses = document.getElementById('hipIntereses');
             if (elIntereses) elIntereses.textContent = fmtEUR(totalIntereses);
             const elTotal = document.getElementById('hipTotal');
             if (elTotal) elTotal.textContent = fmtEUR(totalPagado);
+
+            hipotecaPendienteActual = fechaStr ? Math.max(0, capitalPendiente) : 0;
+            try {
+                localStorage.setItem(STORAGE_KEYS.hipoteca, JSON.stringify({
+                    precio, entradaRaw, hipEntradaModo, tin, anios, fechaStr
+                }));
+            } catch (err) {}
+            renderizarPatrimonio();
         }
 
         // IMPORTAR / EXPORTAR CSV
@@ -1827,9 +1931,20 @@
             const gfCat = document.getElementById('gfCategoria');
             if (movCat) movCat.innerHTML = optsCat;
             if (gfCat) gfCat.innerHTML = optsCat;
+            try {
+                const hipGuardada = JSON.parse(localStorage.getItem(STORAGE_KEYS.hipoteca) || 'null');
+                if (hipGuardada) {
+                    if (document.getElementById('hipPrecio')) document.getElementById('hipPrecio').value = hipGuardada.precio ?? 200000;
+                    if (document.getElementById('hipEntrada')) document.getElementById('hipEntrada').value = hipGuardada.entradaRaw ?? 40000;
+                    if (document.getElementById('hipTin')) document.getElementById('hipTin').value = hipGuardada.tin ?? 3.2;
+                    if (document.getElementById('hipPlazo')) document.getElementById('hipPlazo').value = hipGuardada.anios ?? 30;
+                    if (document.getElementById('hipFechaInicio')) document.getElementById('hipFechaInicio').value = hipGuardada.fechaStr || '';
+                }
+            } catch (err) {}
             if (typeof cargarDatos === 'function') cargarDatos();
             cambiarPestana('resumen');
             if (typeof renderizarTodo === 'function') renderizarTodo();
+            if (typeof calcularCF === 'function') calcularCF();
             if (typeof calcularInteresCompuesto === 'function') calcularInteresCompuesto();
             if (typeof calcularHipoteca === 'function') calcularHipoteca();
         });
