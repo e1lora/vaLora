@@ -1,7 +1,6 @@
-const CACHE_NAME = 'valora-cache-v5';
+const CACHE_NAME = 'valora-cache-v4';
 const ASSETS = [
   './',
-  './finanflow.html',
   './manifest.json'
 ];
 
