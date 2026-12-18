@@ -1282,6 +1282,19 @@
                 elCount.textContent = puntualesCount > 0 ? `${base} (${puntualesCount} puntual${puntualesCount > 1 ? 'es' : ''})` : base;
             }
 
+            const proximo = ordenados.find(g => (g.proximoCobro || '') >= hoy);
+            const elProxNombre = document.getElementById('gfProximoNombre');
+            const elProxFecha = document.getElementById('gfProximoFecha');
+            if (elProxNombre && elProxFecha) {
+                if (proximo) {
+                    elProxNombre.textContent = proximo.concepto || 'Sin nombre';
+                    elProxFecha.textContent = `${fmtFecha(proximo.proximoCobro)} · ${fmtEUR(proximo.importe)}`;
+                } else {
+                    elProxNombre.textContent = '—';
+                    elProxFecha.textContent = 'Sin cobros pendientes';
+                }
+            }
+
             if (vacia) vacia.classList.toggle('hidden', ordenados.length > 0);
             tbody.innerHTML = ordenados.map((g, idx) => {
                 const esPuntual = g.frecuencia === 'Puntual';
