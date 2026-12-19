@@ -641,7 +641,7 @@
                         <div id="hipIntereses" class="text-xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums mt-1">0,00 €</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
-                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Coste Total (Hipoteca)</p>
+                        <p class="text-xs text-[#6E6E73] dark:text-[#98989D]">Coste Total (Vivienda + Intereses)</p>
                         <div id="hipTotal" class="text-xl font-semibold tabular-nums mt-1">0,00 €</div>
                     </div>
                 </div>
@@ -955,7 +955,8 @@
             inversiones: 'valora_inversiones_v1',
             tareas: 'valora_tareas_v1',
             notas: 'valora_notas_v1',
-            hipoteca: 'valora_hipoteca_v1'
+            hipoteca: 'valora_hipoteca_v1',
+            interesCompuesto: 'valora_ic_v1'
         };
         let hipotecaPendienteActual = 0;
 
@@ -1333,8 +1334,10 @@
                 if (ctxCatGF) {
                     const porCat = {};
                     ordenados.forEach(g => {
+                        if (g.frecuencia === 'Puntual') return;
+                        const div = GF_MESES_DIVISOR[g.frecuencia] || 1;
                         const cat = g.categoria || 'Otros';
-                        porCat[cat] = (porCat[cat] || 0) + Number(g.importe || 0);
+                        porCat[cat] = (porCat[cat] || 0) + (Number(g.importe || 0) / div);
                     });
                     const catLabels = Object.keys(porCat);
                     const catValores = Object.values(porCat);
@@ -1779,6 +1782,12 @@
             const anios = Math.max(1, Math.min(60, Number(document.getElementById('icAnios')?.value) || 1));
             const fechaInicioStr = document.getElementById('icFechaInicio')?.value || '';
 
+            try {
+                localStorage.setItem(STORAGE_KEYS.interesCompuesto, JSON.stringify({
+                    inicial, aportacion, tasaAnual, anios, fechaInicioStr
+                }));
+            } catch (err) {}
+
             const hoy = new Date();
             const inicio = fechaInicioStr ? new Date(fechaInicioStr + 'T00:00:00') : hoy;
             const anioInicio = inicio.getFullYear();
@@ -1993,6 +2002,7 @@
 
             const totalPagado = cuota * n;
             const totalIntereses = Math.max(0, totalPagado - principal);
+            const costeTotalVivienda = precio + totalIntereses;
             const pctFinanciado = precio > 0 ? Math.round((principal / precio) * 100) : 0;
 
             const elCuota = document.getElementById('hipCuota');
@@ -2008,7 +2018,7 @@
             const elIntereses = document.getElementById('hipIntereses');
             if (elIntereses) elIntereses.textContent = fmtEUR(totalIntereses);
             const elTotal = document.getElementById('hipTotal');
-            if (elTotal) elTotal.textContent = fmtEUR(totalPagado);
+            if (elTotal) elTotal.textContent = fmtEUR(costeTotalVivienda);
 
             hipotecaPendienteActual = fechaStr ? Math.max(0, capitalPendiente) : 0;
             try {
@@ -2074,6 +2084,14 @@
             if (movCat) movCat.innerHTML = optsCat;
             if (gfCat) gfCat.innerHTML = optsCat;
             try {
+                const icGuardado = JSON.parse(localStorage.getItem(STORAGE_KEYS.interesCompuesto) || 'null');
+                if (icGuardado) {
+                    if (document.getElementById('icInicial')) document.getElementById('icInicial').value = icGuardado.inicial ?? 10000;
+                    if (document.getElementById('icAportacion')) document.getElementById('icAportacion').value = icGuardado.aportacion ?? 300;
+                    if (document.getElementById('icTasa')) document.getElementById('icTasa').value = icGuardado.tasaAnual ?? 7;
+                    if (document.getElementById('icAnios')) document.getElementById('icAnios').value = icGuardado.anios ?? 20;
+                    if (document.getElementById('icFechaInicio')) document.getElementById('icFechaInicio').value = icGuardado.fechaInicioStr || '';
+                }
                 const hipGuardada = JSON.parse(localStorage.getItem(STORAGE_KEYS.hipoteca) || 'null');
                 if (hipGuardada) {
                     if (document.getElementById('hipPrecio')) document.getElementById('hipPrecio').value = hipGuardada.precio ?? 200000;
@@ -2081,6 +2099,9 @@
                     if (document.getElementById('hipTin')) document.getElementById('hipTin').value = hipGuardada.tin ?? 3.2;
                     if (document.getElementById('hipPlazo')) document.getElementById('hipPlazo').value = hipGuardada.anios ?? 30;
                     if (document.getElementById('hipFechaInicio')) document.getElementById('hipFechaInicio').value = hipGuardada.fechaStr || '';
+                    if (hipGuardada.hipEntradaModo === 'pct' || hipGuardada.hipEntradaModo === 'eur') {
+                        hipEntradaModo = hipGuardada.hipEntradaModo;
+                    }
                 }
             } catch (err) {}
             if (typeof cargarDatos === 'function') cargarDatos();
