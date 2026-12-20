@@ -1,4 +1,4 @@
-const CACHE_NAME = 'valora-cache-v10';
+const CACHE_NAME = 'valora-cache-v11';
 const ASSETS = [
   '/vaLora/',
   '/vaLora/manifest.json'
